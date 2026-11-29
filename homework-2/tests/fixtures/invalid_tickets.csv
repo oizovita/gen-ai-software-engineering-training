@@ -1,0 +1,7 @@
+customer_id,customer_email,customer_name,subject,description,priority,status,metadata_source
+CUST-1,valid.one@example.com,Valid One,Login problem,I cannot sign in to my account since Monday.,high,new,email
+CUST-2,not-an-email,Bad Email,Billing,Charged twice for my plan this month.,medium,new,web_form
+CUST-3,short@example.com,Short Desc,Help,Too short,low,new,chat
+CUST-4,enum@example.com,Bad Enums,Crash,The application crashes when I open it.,extreme,pending,fax
+,missing@example.com,,Missing fields,Customer id and name are missing here.,,,
+CUST-6,extra@example.com,Too Many Columns,Subject,Description that is long enough.,low,new,email,unexpected

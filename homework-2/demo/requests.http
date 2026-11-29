@@ -1,0 +1,51 @@
+### Sample requests (VS Code REST Client / JetBrains HTTP Client)
+@base = http://localhost:3000
+
+### Create a ticket and classify it immediately
+POST {{base}}/tickets?auto_classify=true
+Content-Type: application/json
+
+{
+  "customer_id": "CUST-1001",
+  "customer_email": "jane@example.com",
+  "customer_name": "Jane Doe",
+  "subject": "Can't access my account",
+  "description": "Password reset email never arrives and 2FA code is rejected.",
+  "tags": ["login"],
+  "metadata": {"source": "web_form", "browser": "Chrome 120", "device_type": "desktop"}
+}
+
+### List with combined filters
+GET {{base}}/tickets?category=account_access&priority=urgent&status=new
+
+### Text search
+GET {{base}}/tickets?q=invoice
+
+### Get one ticket (replace the id)
+GET {{base}}/tickets/00000000-0000-0000-0000-000000000000
+
+### Partial update – changing category/priority marks a manual override
+PUT {{base}}/tickets/00000000-0000-0000-0000-000000000000
+Content-Type: application/json
+
+{"status": "in_progress", "assigned_to": "agent.kim", "priority": "high"}
+
+### Re-run classification (add ?force=true to overwrite a manual decision)
+POST {{base}}/tickets/00000000-0000-0000-0000-000000000000/auto-classify
+
+### Classification decision log
+GET {{base}}/tickets/00000000-0000-0000-0000-000000000000/classification-log
+
+### Bulk import
+POST {{base}}/tickets/import?auto_classify=true
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="sample_tickets.csv"
+Content-Type: text/csv
+
+< ../tests/fixtures/sample_tickets.csv
+--boundary--
+
+### Delete
+DELETE {{base}}/tickets/00000000-0000-0000-0000-000000000000

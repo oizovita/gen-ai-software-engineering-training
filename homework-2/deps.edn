@@ -1,0 +1,28 @@
+{:paths ["src" "resources"]
+
+ :deps {org.clojure/clojure         {:mvn/version "1.12.0"}
+        org.clojure/data.csv        {:mvn/version "1.1.0"}
+        org.clojure/data.xml        {:mvn/version "0.0.8"}
+        org.clojure/tools.logging   {:mvn/version "1.3.0"}
+        org.slf4j/slf4j-simple      {:mvn/version "2.0.16"}
+        ring/ring-core              {:mvn/version "1.12.2"}
+        ring/ring-jetty-adapter     {:mvn/version "1.12.2"}
+        metosin/reitit-ring         {:mvn/version "0.7.2"}
+        metosin/reitit-middleware   {:mvn/version "0.7.2"}
+        metosin/muuntaja            {:mvn/version "0.6.10"}
+        metosin/jsonista            {:mvn/version "0.3.11"}
+        metosin/malli               {:mvn/version "0.16.4"}}
+
+ :aliases
+ {:run {:main-opts ["-m" "support.main"]}
+
+  :test {:extra-paths ["tests"]
+         :extra-deps {lambdaisland/kaocha {:mvn/version "1.91.1392"}
+                      ring/ring-mock      {:mvn/version "0.4.0"}}
+         :main-opts ["-m" "kaocha.runner"]}
+
+  :coverage {:extra-paths ["tests"]
+             :extra-deps {lambdaisland/kaocha           {:mvn/version "1.91.1392"}
+                          lambdaisland/kaocha-cloverage {:mvn/version "1.1.89"}
+                          ring/ring-mock                {:mvn/version "0.4.0"}}
+             :main-opts ["-m" "kaocha.runner" "--plugin" "cloverage"]}}}

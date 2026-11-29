@@ -1,0 +1,7 @@
+[
+  {"customer_id": "CUST-1", "customer_email": "valid@example.com", "customer_name": "Valid", "subject": "Refund", "description": "Please refund my last payment, thanks."},
+  {"customer_id": "CUST-2", "customer_email": "broken@", "customer_name": "Bad Email", "subject": "Hi", "description": "Description long enough."},
+  {"customer_id": "CUST-3", "customer_email": "long@example.com", "customer_name": "Long Subject", "subject": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "description": "Subject is longer than 200 characters."},
+  {"customer_id": "CUST-4", "customer_email": "tags@example.com", "customer_name": "Bad Tags", "subject": "Tags", "description": "Tags must be an array of strings.", "tags": "not-an-array", "metadata": {"device_type": "watch"}},
+  "not an object"
+]
