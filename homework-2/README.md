@@ -130,6 +130,14 @@ This homework was built with [claude-mem](https://github.com/thedotmack/claude-m
 
 ![Web UI](docs/screenshots/ui.png)
 
+| Ticket detail with classification | New ticket |
+|---|---|
+| ![Ticket detail](docs/screenshots/ui_ticket_detail.png) | ![New ticket](docs/screenshots/ui_new_ticket.png) |
+| **Edit ticket** | **Client-side validation** |
+| ![Edit ticket](docs/screenshots/ui_edit_ticket.png) | ![Validation](docs/screenshots/ui_validation.png) |
+| **Bulk import** | |
+| ![Import](docs/screenshots/ui_import.png) | |
+
 **Test coverage report**
 
 ![Test coverage](docs/screenshots/test_coverage.png)
