@@ -67,7 +67,7 @@
       (mu/dissoc :updated_at)))
 
 (def input-keys (mapv first (m/children TicketInput)))
-(def update-keys (mapv first (m/children TicketUpdate)))
+(def updatable-keys (mapv first (m/children TicketUpdate)))
 
 (defn- flatten-errors
   "Turns malli's nested humanized map into [{:field \"metadata.source\" :message ...}]."
@@ -127,7 +127,7 @@
   "Merges a validated partial update into an existing ticket. Moving a ticket
   into resolved/closed stamps resolved_at unless the client sent one."
   [ticket changes]
-  (let [changes (select-keys changes update-keys)
+  (let [changes (select-keys changes updatable-keys)
         merged (merge ticket
                       (cond-> changes
                         (:metadata changes) (update :metadata #(merge (:metadata ticket) %)))
