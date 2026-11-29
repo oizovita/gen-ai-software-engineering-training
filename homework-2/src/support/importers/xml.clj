@@ -9,7 +9,8 @@
       </ticket>
     </tickets>
 
-  DTDs and external entities are disabled to rule out XXE."
+  DTD processing and external entities are disabled to rule out XXE: a
+  DOCTYPE is ignored, and entity references fail to parse."
   (:require [clojure.data.xml :as xml]
             [clojure.string :as str]))
 

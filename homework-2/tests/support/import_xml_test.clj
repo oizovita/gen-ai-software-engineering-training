@@ -33,7 +33,9 @@
 (deftest wrong-root-element-raises-parse-error
   (is (= "XML root element must be <tickets>, got <orders>" (parse-error-message (fixture "wrong_root.xml")))))
 
-(deftest dtd-and-external-entities-are-rejected
+(deftest external-entities-are-never-resolved
   (let [msg (parse-error-message (fixture "xxe.xml"))]
-    (is (some? msg) "documents with a DTD are refused, so XXE cannot leak files")
-    (is (not (str/includes? msg "root:")))))
+    (is (some? msg) "DTD processing is off, so the entity is undeclared and parsing fails")
+    (is (not (str/includes? msg "root:")) "nothing from /etc/passwd leaks into the error"))
+  (is (= 1 (count (xml/parse "<!DOCTYPE tickets><tickets><ticket/></tickets>")))
+      "a benign DOCTYPE is ignored, not rejected"))

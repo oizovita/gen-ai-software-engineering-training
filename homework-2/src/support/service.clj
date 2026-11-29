@@ -54,40 +54,56 @@
   (some (fn [k] (and (contains? changes k) (not= (get changes k) (get ticket k))))
         [:category :priority]))
 
+(defn- apply-manual-update
+  "Pure update step run inside the store's swap: the manual-override check
+  sees the same ticket version that gets written."
+  [ticket changes]
+  (let [updated (model/apply-update ticket changes)]
+    (if (manual-change? ticket changes)
+      (assoc updated :classification {:category (:category updated)
+                                      :priority (:priority updated)
+                                      :confidence 1.0
+                                      :reasoning "Manually set by an agent."
+                                      :keywords []
+                                      :classified_at (:updated_at updated)
+                                      :manual_override true})
+      updated)))
+
 (defn update-ticket!
   "Applies a validated partial update. Changing category or priority by hand
   is recorded as a manual override and logged. Returns nil for unknown ids."
   [store id changes]
-  (when-let [before (store/get-ticket store id)]
-    (let [manual? (manual-change? before changes)
-          updated (store/update-ticket!
-                   store id
-                   (fn [t]
-                     (cond-> (model/apply-update t changes)
-                       manual? (as-> u (assoc u :classification
-                                              {:category (:category u)
-                                               :priority (:priority u)
-                                               :confidence 1.0
-                                               :reasoning "Manually set by an agent."
-                                               :keywords []
-                                               :classified_at (:updated_at u)
-                                               :manual_override true})))))]
-      (when (and updated manual?)
-        (log-decision! store id (-> (:classification updated)
-                                    (select-keys [:category :priority :confidence :reasoning])
-                                    (assoc :type "manual"))))
-      updated)))
+  (when-let [updated (store/update-ticket! store id #(apply-manual-update % changes))]
+    (let [c (:classification updated)]
+      ;; this update made the manual decision iff it stamped classified_at
+      (when (and (:manual_override c) (= (:classified_at c) (:updated_at updated)))
+        (log-decision! store id (-> (select-keys c [:category :priority :confidence :reasoning])
+                                    (assoc :type "manual")))))
+    updated))
 
 (defn auto-classify!
   "Re-runs the classifier on a stored ticket. Returns
   {:status :ok :ticket t :classification c}, {:status :not-found} or
-  {:status :manual-override} when a manual decision exists and `force?` is false."
+  {:status :manual-override} when a manual decision exists and `force?` is false.
+  The override check happens inside the swap, so a concurrent manual PUT is
+  never silently overwritten."
   [store id force?]
   (if-let [ticket (store/get-ticket store id)]
-    (if (and (get-in ticket [:classification :manual_override]) (not force?))
-      {:status :manual-override :ticket ticket}
-      (let [classified (classify-and-log! store ticket)
-            stored (store/update-ticket! store id
-                                         #(merge % (select-keys classified [:category :priority :classification])))]
-        {:status :ok :ticket stored :classification (:classification stored)}))
+    (let [result (classifier/classify ticket)
+          classification (assoc result :classified_at (model/now) :manual_override false)
+          stored (store/update-ticket!
+                  store id
+                  (fn [t]
+                    (if (and (get-in t [:classification :manual_override]) (not force?))
+                      t
+                      (assoc t
+                             :category (:category result)
+                             :priority (:priority result)
+                             :classification classification))))]
+      (cond
+        (nil? stored) {:status :not-found}
+        (identical? classification (:classification stored))
+        (do (log-decision! store id (assoc result :type "auto"))
+            {:status :ok :ticket stored :classification classification})
+        :else {:status :manual-override :ticket stored}))
     {:status :not-found}))
