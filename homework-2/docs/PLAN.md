@@ -49,12 +49,15 @@ The user takes all screenshots (UI, coverage, claude-mem).
 - Push / PR only on the user's command (SSH needs `ssh-add` of the personal key first)
 
 ## Progress
-- [x] Branch `homework-2` created, Clojure CLI 1.12.7 installed, claude-mem installed
-- [ ] Save decisions to claude-mem once its worker is running
-- [ ] Task 1 — API + importers
-- [ ] Task 2 — auto-classification
-- [ ] Task 3 — test suite
-- [ ] Task 4 — documentation
-- [ ] Task 5 — front-end
-- [ ] Task 6 — integration & performance tests
-- [ ] Task 7 — memory plugin
+- [x] Branch `homework-2` created, Clojure CLI 1.12.7 installed, claude-mem installed (+ Bun)
+- [x] Decisions saved to claude-mem
+- [x] Task 1 — API + importers
+- [x] Task 2 — auto-classification
+- [x] Task 3 — test suite
+- [x] Task 4 — documentation
+- [x] Task 5 — front-end
+- [x] Task 6 — integration & performance tests
+- [x] Task 7 — memory plugin setup, export and docs
+- [ ] Screenshots (user): `ui.png`, `test_coverage.png`, `memory_plugin_active.png`, `memory_entries.png`, `memory_recall.png`
+- [ ] Recall demo in a new session (user)
+- [ ] Push + PR (after `ssh-add` of the personal key)

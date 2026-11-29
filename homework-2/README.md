@@ -118,7 +118,11 @@ homework-2/
 
 ## 🧠 Memory plugin
 
-_To be completed in Task 7 — see docs/memory-setup.md._
+This homework was built with [claude-mem](https://github.com/thedotmack/claude-mem), a Claude Code plugin that keeps project context across sessions.
+
+- **Install:** `brew install oven-sh/bun/bun`, then in Claude Code run `/plugin marketplace add thedotmack/claude-mem` and `/plugin install claude-mem@thedotmack`, then restart the session. Bun is required; without it the worker never starts.
+- **Workflow:** key decisions, pitfalls and results were saved with `save_memory` (6 entries). About 60 more observations were captured automatically by the plugin's hooks. A `homework-2` work-state list tracked Tasks 1–7. A later session can pick up the work by searching memory (`search` → `timeline` → `get_observations`), without the project being pasted again.
+- **What is committed:** memory lives in the local SQLite database `~/.claude-mem/claude-mem.db`, which is not part of the repo. The repo has a sanitized export in [docs/memory/memory-export.md](docs/memory/memory-export.md) and full setup notes in [docs/memory-setup.md](docs/memory-setup.md).
 
 ## 🖼️ Screenshots
 
