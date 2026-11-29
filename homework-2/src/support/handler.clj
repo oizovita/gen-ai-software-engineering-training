@@ -1,6 +1,6 @@
 (ns support.handler
-  "HTTP layer: routes, request parsing and error mapping. Business rules live
-  in support.model / support.store / support.importers."
+  "HTTP layer: routes, request parsing and error mapping. Use cases live in
+  support.service; validation rules in support.model."
   (:require [clojure.string :as str]
             [clojure.tools.logging :as log]
             [jsonista.core :as json]
@@ -12,6 +12,7 @@
             [ring.middleware.multipart-params :refer [wrap-multipart-params]]
             [support.importers :as importers]
             [support.model :as model]
+            [support.service :as service]
             [support.store :as store]))
 
 (defn- error-response
@@ -27,18 +28,25 @@
 (defn- validation-failed [errors]
   (error-response 400 "validation_failed" "Ticket data is invalid" errors))
 
-(defn- json-object? [body] (map? body))
+(defn- invalid-body []
+  (error-response 400 "invalid_body" "Request body must be a JSON object"))
+
+(defn- flag?
+  "True for ?name=true / 1 / yes in query params or multipart fields."
+  [params name]
+  (contains? #{"true" "1" "yes"} (some-> (get params name) str str/lower-case)))
 
 ;; ---------------------------------------------------------------------------
 ;; Handlers
 
-(defn create-ticket [{:keys [store]} {:keys [body-params]}]
-  (if-not (json-object? body-params)
-    (error-response 400 "invalid_body" "Request body must be a JSON object")
+(defn create-ticket [{:keys [store]} {:keys [body-params query-params]}]
+  (cond
+    (not (map? body-params)) (invalid-body)
+    :else
     (if-let [errors (model/validate model/TicketInput body-params)]
       (validation-failed errors)
-      (let [ticket (store/put-ticket! store (model/build-ticket body-params))]
-        {:status 201 :body ticket}))))
+      {:status 201
+       :body (service/create-ticket! store body-params (flag? query-params "auto_classify"))})))
 
 (defn list-tickets [{:keys [store]} {:keys [query-params]}]
   (let [filters (into {} (for [[k v] query-params
@@ -55,11 +63,11 @@
 (defn update-ticket [{:keys [store]} {{:keys [id]} :path-params :keys [body-params]}]
   (cond
     (not (store/get-ticket store id)) (not-found id)
-    (not (json-object? body-params)) (error-response 400 "invalid_body" "Request body must be a JSON object")
+    (not (map? body-params)) (invalid-body)
     :else
     (if-let [errors (model/validate model/TicketUpdate body-params)]
       (validation-failed errors)
-      (if-let [ticket (store/update-ticket! store id #(model/apply-update % body-params))]
+      (if-let [ticket (service/update-ticket! store id body-params)]
         {:status 200 :body ticket}
         (not-found id)))))
 
@@ -68,26 +76,41 @@
     {:status 204}
     (not-found id)))
 
-(defn import-tickets [{:keys [store]} {:keys [multipart-params]}]
+(defn import-tickets [{:keys [store]} {:keys [multipart-params query-params]}]
   (let [file (get multipart-params "file")]
     (if-not (and (map? file) (:tempfile file))
       (error-response 400 "missing_file" "Upload the file as multipart/form-data field \"file\"")
       (let [fmt (importers/detect-format {:format (get multipart-params "format")
                                           :filename (:filename file)
-                                          :content-type (:content-type file)})]
+                                          :content-type (:content-type file)})
+            auto? (or (flag? query-params "auto_classify") (flag? multipart-params "auto_classify"))]
         (if-not fmt
           (error-response 400 "unsupported_format"
                           "Unsupported file format; use .csv, .json or .xml (or pass format=csv|json|xml)")
           (try
-            (let [{:keys [tickets summary]} (importers/import-text fmt (slurp (:tempfile file)))]
-              (store/put-tickets! store tickets)
-              (log/infof "import %s: %d total, %d ok, %d failed"
-                         (:format summary) (:total summary) (:successful summary) (:failed summary))
-              {:status 201 :body (assoc summary :tickets tickets)})
+            {:status 201
+             :body (service/import-tickets! store fmt (slurp (:tempfile file)) auto?)}
             (catch clojure.lang.ExceptionInfo e
               (if (= :parse-error (:type (ex-data e)))
                 (error-response 400 "malformed_file" (ex-message e))
                 (throw e)))))))))
+
+(defn auto-classify [{:keys [store]} {{:keys [id]} :path-params :keys [query-params]}]
+  (let [{:keys [status ticket classification]}
+        (service/auto-classify! store id (flag? query-params "force"))]
+    (case status
+      :not-found (not-found id)
+      :manual-override (error-response 409 "manual_override"
+                                       "Ticket has a manual classification; pass ?force=true to overwrite it"
+                                       {:classification (:classification ticket)})
+      :ok {:status 200
+           :body (assoc (select-keys classification [:category :priority :confidence :reasoning :keywords :classified_at])
+                        :ticket ticket)})))
+
+(defn classification-log [{:keys [store]} {{:keys [id]} :path-params}]
+  (if (store/get-ticket store id)
+    {:status 200 :body {:ticket_id id :entries (store/get-log store id)}}
+    (not-found id)))
 
 ;; ---------------------------------------------------------------------------
 ;; Wiring
@@ -113,7 +136,9 @@
     [["/tickets" {:get (h list-tickets) :post (h create-ticket)}]
      ["/tickets/import" {:post {:handler (h import-tickets)
                                 :middleware [wrap-multipart-params]}}]
-     ["/tickets/:id" {:get (h get-ticket) :put (h update-ticket) :delete (h delete-ticket)}]]))
+     ["/tickets/:id" {:get (h get-ticket) :put (h update-ticket) :delete (h delete-ticket)}]
+     ["/tickets/:id/auto-classify" {:post (h auto-classify)}]
+     ["/tickets/:id/classification-log" {:get (h classification-log)}]]))
 
 (defn app
   "Builds the Ring handler. `ctx` holds shared state, e.g. {:store (store/create-store)}."
