@@ -1,0 +1,72 @@
+# Initiative breakdown: one [[epic]] per capability, in build order. Owned SRS ids per epic: ../requirement-ownership.md
+
+[[epic]]
+id = 1
+slug = "epic-cardholder-creates-card"
+title = "Cardholders create a virtual card issued by the Processor"
+description = "A cardholder creates a card on an own eligible Account and sees it ACTIVE, or PENDING while the Processor retries; every change is audited into the hash chain. Builds the Processor client and webhook intake, commit model, idempotency, and audit write path that later epics reuse."
+covers = ["BR-1", "BR-9", "BR-12"]
+
+[[epic]]
+id = 2
+slug = "epic-freeze-holds"
+title = "Cardholders and staff freeze cards with holds"
+description = "A cardholder freezes and unfreezes a card, and a Support Agent or Fraud Analyst places and removes bank holds that block cardholder unfreeze; restrictive holds take effect at once. Builds staff SSO, roles, and the permission matrix that later staff endpoints reuse."
+covers = ["BR-2", "BR-8"]
+after = [{ epic = 1, needs = "issued cards, the Processor command and webhook path, and the audit write path" }]
+
+[[epic]]
+id = 3
+slug = "epic-staff-lookup"
+title = "Staff find a card and see who changed what"
+description = "Any staff role searches cards without PAN, opens masked card detail with holds and status history, and reads the card's audit timeline; every staff read is audited and fails closed."
+covers = ["BR-6", "BR-7"]
+after = [{ epic = 2, needs = "staff SSO, roles, and the permission matrix" }]
+
+[[epic]]
+id = 4
+slug = "epic-card-transactions"
+title = "Cardholders and staff view card transactions"
+description = "Processor transaction events are ingested idempotently and grouped into Transactions that cardholders page through with decline categories and staff see with raw decline codes. Epic 5 counts spend from these events and epic 7 keeps them readable after closure."
+covers = ["BR-4"]
+after = [{ epic = 3, needs = "audited, fail-closed staff reads (FR-109, FR-110) for the staff transactions endpoint" }]
+
+[[epic]]
+id = 5
+slug = "epic-spending-limits"
+title = "Cardholders set exact spending limits"
+description = "A cardholder replaces per-transaction, daily, and monthly limits that take effect once the Processor confirms the spend controls, and sees counted spend and remaining amounts in exact money, computed from the transaction events epic 4 ingests."
+covers = ["BR-3"]
+after = [{ epic = 4, needs = "ingested transaction events to compute counted spend" }]
+
+[[epic]]
+id = 6
+slug = "epic-card-details"
+title = "Cardholders see card number, CVV, and expiry through secure display"
+description = "After step-up authentication a cardholder gets a short-lived Processor secure display session for an own card, each reveal is audited, and no staff role can reveal details."
+covers = ["BR-10"]
+after = [{ epic = 2, needs = "freeze holds for FROZEN-card reveals and staff auth to prove no staff reveal (FR-89, FR-93)" }]
+
+[[epic]]
+id = 7
+slug = "epic-close-card"
+title = "Cards close for good"
+description = "A cardholder closes a card with confirmation, Account closure, expiry, and Processor termination close cards too, and closed cards keep their history readable and ingest late events. Epic 9 terminates any card the Processor issues after closure (FR-29)."
+covers = ["BR-5"]
+after = [{ epic = 2, needs = "freeze holds so FROZEN cards and cards under a bank hold close" }, { epic = 4, needs = "transaction ingestion for closed-card history and late events" }, { epic = 5, needs = "pending SET_LIMITS commands that close cancels (FR-99)" }]
+
+[[epic]]
+id = 8
+slug = "epic-audit-integrity"
+title = "Compliance officers prove the audit trail is intact"
+description = "Hourly signed checkpoints go to a store the Card Service cannot modify, and a Compliance Officer runs chain checks and exports audit events as JSON Lines, each export audited; epic 1 writes the hash chain these checks verify."
+covers = ["BR-9"]
+after = [{ epic = 1, needs = "the hash-chained audit store" }, { epic = 3, needs = "the Compliance Officer role and audited staff reads" }]
+
+[[epic]]
+id = 9
+slug = "epic-reconciliation"
+title = "The Card Service and Processor never silently drift"
+description = "A daily job compares every live card's status and spend controls with the Processor, resends restrictive state when the Processor is looser, applies late issuance, terminates orphan cards, and alerts on every mismatch."
+covers = ["BR-12"]
+after = [{ epic = 5, needs = "spend controls to compare" }, { epic = 7, needs = "CLOSED cards and close reasons for orphan termination" }]

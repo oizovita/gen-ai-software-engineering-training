@@ -1,0 +1,237 @@
+openapi: 3.1.0
+info:
+  title: Card Service — Staff API
+  version: 1.0.0
+  description: |
+    Used by the internal operations console. Authenticated with the workforce identity provider;
+    each staff member has exactly one role claim: SUPPORT_AGENT, FRAUD_ANALYST, COMPLIANCE_OFFICER.
+
+    Permission matrix (FR-036) — anything not listed is 403 and audited:
+
+    | Operation                    | SUPPORT_AGENT | FRAUD_ANALYST | COMPLIANCE_OFFICER |
+    |------------------------------|---------------|---------------|--------------------|
+    | searchCards, getCard         | yes           | yes           | yes                |
+    | supportFreeze                | yes           | no            | no                 |
+    | placeBankHold, liftBankHold  | no            | yes           | no                 |
+    | listCardTransactions         | no            | yes           | yes                |
+    | listAuditRecords, listStaffAccess, createAuditExport, getAuditExport | no | no | yes |
+    | listEscalations              | no            | yes           | yes                |
+
+    There are deliberately NO staff operations for create, unfreeze-cardholder-hold, limits, close,
+    or reveal. Every read is written to the staff access log (FR-035); if that write fails the read
+    fails. Every command requires `reason` (10–500 chars) and `Idempotency-Key`.
+servers:
+  - url: https://ops-api.bank.internal/v1/staff
+security:
+  - workforceOidc: []
+paths:
+  /cards:
+    get:
+      operationId: searchCards
+      summary: Lookup (FR-033). At least one criterion; last4 requires cardholderId or cardholderName.
+      parameters:
+        - { name: cardholderId, in: query, schema: { type: string, format: uuid } }
+        - { name: cardholderName, in: query, schema: { type: string, minLength: 2 } }
+        - { name: cardId, in: query, schema: { type: string, format: uuid } }
+        - { name: accountId, in: query, schema: { type: string, format: uuid } }
+        - { name: last4, in: query, schema: { type: string, pattern: '^[0-9]{4}$' } }
+      responses:
+        '200':
+          description: Matching cards (masked)
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/StaffCard' } }
+        '400': { $ref: '#/components/responses/Error' }
+  /cards/{cardId}:
+    parameters: [ { $ref: '#/components/parameters/CardId' } ]
+    get:
+      operationId: getCard
+      responses:
+        '200': { description: Card, content: { application/json: { schema: { $ref: '#/components/schemas/StaffCard' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+  /cards/{cardId}/support-freeze:
+    parameters: [ { $ref: '#/components/parameters/CardId' } ]
+    post:
+      operationId: supportFreeze
+      summary: Place a CARDHOLDER-origin hold on the customer's request (FR-014). Cannot be lifted by staff.
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { $ref: '#/components/requestBodies/Reason' }
+      responses:
+        '202': { description: Accepted, content: { application/json: { schema: { $ref: '#/components/schemas/StaffCard' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /cards/{cardId}/bank-hold:
+    parameters: [ { $ref: '#/components/parameters/CardId' } ]
+    post:
+      operationId: placeBankHold
+      summary: Place BANK hold on any card (FR-015). Idempotent.
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { $ref: '#/components/requestBodies/Reason' }
+      responses:
+        '202': { description: Accepted, content: { application/json: { schema: { $ref: '#/components/schemas/StaffCard' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+    delete:
+      operationId: liftBankHold
+      summary: Lift BANK hold; card stays FROZEN if a CARDHOLDER hold exists.
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { $ref: '#/components/requestBodies/Reason' }
+      responses:
+        '202': { description: Accepted, content: { application/json: { schema: { $ref: '#/components/schemas/StaffCard' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /cards/{cardId}/transactions:
+    parameters: [ { $ref: '#/components/parameters/CardId' } ]
+    get:
+      operationId: listCardTransactions
+      description: Same shape and paging as cardholder listTransactions.
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: cursor, in: query, schema: { type: string } }
+      responses:
+        '200': { description: Page of transactions (see cardholder-api.yaml#/components/schemas/Transaction) }
+        '403': { $ref: '#/components/responses/Error' }
+  /audit-records:
+    get:
+      operationId: listAuditRecords
+      summary: Compliance audit trail (FR-039–FR-042), chronological
+      parameters:
+        - { $ref: '#/components/parameters/AuditFilterCard' }
+        - { name: cardholderId, in: query, schema: { type: string, format: uuid } }
+        - { name: actorId, in: query, schema: { type: string } }
+        - { name: action, in: query, schema: { type: array, items: { type: string } }, explode: true }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: cursor, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Page
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/AuditRecord' } }
+                  nextCursor: { type: [string, 'null'] }
+                  chainVerified: { type: boolean, description: Hash chain verified for returned cards }
+        '403': { $ref: '#/components/responses/Error' }
+  /staff-access-records:
+    get:
+      operationId: listStaffAccess
+      parameters:
+        - { $ref: '#/components/parameters/AuditFilterCard' }
+        - { name: staffId, in: query, schema: { type: string } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+      responses:
+        '200': { description: Staff access records }
+        '403': { $ref: '#/components/responses/Error' }
+  /audit-exports:
+    post:
+      operationId: createAuditExport
+      summary: Async export of filtered audit records (FR-042). The export request is audited.
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [format, filters, reason]
+              properties:
+                format: { enum: [CSV, NDJSON] }
+                includeStaffAccess: { type: boolean, default: false }
+                filters: { type: object, description: Same fields as listAuditRecords query }
+                reason: { type: string, minLength: 10, maxLength: 500 }
+      responses:
+        '202': { description: Export queued, content: { application/json: { schema: { $ref: '#/components/schemas/AuditExport' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+  /audit-exports/{exportId}:
+    get:
+      operationId: getAuditExport
+      parameters: [ { name: exportId, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses:
+        '200': { description: Export status, content: { application/json: { schema: { $ref: '#/components/schemas/AuditExport' } } } }
+  /escalations:
+    get:
+      operationId: listEscalations
+      summary: Unconfirmed freezes/closes and reconciliation divergences (FR-012, FR-048)
+      parameters:
+        - { name: queue, in: query, schema: { enum: [FRAUD_OPS, OPERATIONS] } }
+        - { name: open, in: query, schema: { type: boolean, default: true } }
+      responses:
+        '200': { description: Escalations }
+components:
+  securitySchemes:
+    workforceOidc:
+      type: openIdConnect
+      openIdConnectUrl: https://sso.bank.internal/.well-known/openid-configuration
+  parameters:
+    CardId: { name: cardId, in: path, required: true, schema: { type: string, format: uuid } }
+    AuditFilterCard: { name: cardId, in: query, schema: { type: string, format: uuid } }
+    IdempotencyKey: { name: Idempotency-Key, in: header, required: true, schema: { type: string, format: uuid } }
+  requestBodies:
+    Reason:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [reason]
+            properties: { reason: { type: string, minLength: 10, maxLength: 500 } }
+  responses:
+    Error:
+      description: Error (same schema as cardholder API)
+  schemas:
+    StaffCard:
+      type: object
+      description: Masked card view (FR-034). No PAN, no CVV, no reveal.
+      properties:
+        id: { type: string, format: uuid }
+        cardholderId: { type: string, format: uuid }
+        cardholderName: { type: string }
+        accountId: { type: string, format: uuid }
+        last4: { type: [string, 'null'] }
+        expiryMonth: { type: [integer, 'null'] }
+        expiryYear: { type: [integer, 'null'] }
+        nickname: { type: [string, 'null'] }
+        status: { enum: [PENDING_ISSUANCE, ACTIVE, FROZEN, EXPIRED, CLOSED, ISSUANCE_FAILED] }
+        pendingOperation: { type: [string, 'null'] }
+        holds:
+          type: array
+          items:
+            type: object
+            properties:
+              origin: { enum: [CARDHOLDER, BANK] }
+              placedByRole: { type: string }
+              placedAt: { type: string, format: date-time }
+              reason: { type: [string, 'null'], description: Visible to staff only }
+        limits: { type: array, items: { type: object } }
+        divergence: { type: boolean }
+    AuditRecord:
+      type: object
+      required: [id, cardId, sequence, actorType, actorId, action, outcome, occurredAt, correlationId]
+      properties:
+        id: { type: string, format: uuid }
+        cardId: { type: [string, 'null'], format: uuid }
+        sequence: { type: integer }
+        actorType: { enum: [CARDHOLDER, STAFF, PROCESSOR, SYSTEM] }
+        actorId: { type: string }
+        actorRole: { type: [string, 'null'] }
+        onBehalfOfCardholderId: { type: [string, 'null'] }
+        action: { type: string }
+        previousValue: { type: [object, 'null'] }
+        newValue: { type: [object, 'null'] }
+        reason: { type: [string, 'null'] }
+        outcome: { enum: [REQUESTED, CONFIRMED, REJECTED, DENIED, FAILED, UNKNOWN] }
+        correlationId: { type: string }
+        occurredAt: { type: string, format: date-time }
+    AuditExport:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        status: { enum: [QUEUED, READY, FAILED] }
+        rowCount: { type: [integer, 'null'] }
+        downloadUrl: { type: [string, 'null'], description: Signed URL, valid 24 h }
+        expiresAt: { type: [string, 'null'], format: date-time }
