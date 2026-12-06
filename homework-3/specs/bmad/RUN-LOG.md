@@ -129,4 +129,6 @@ two of its own documents (SRS vs architecture spine).
 
 ## First impressions (mine)
 
-- Stopped it at ~59 min: "this method definitely doesn't work" for this task. _(Reason to be added.)_
+- Stopped it at ~59 min: "this method definitely doesn't work" for this task. It is an endless chain of
+  agents and fresh chats (each one hands off to the next and asks me to start a new chat), and after an
+  hour there are still no tasks.
