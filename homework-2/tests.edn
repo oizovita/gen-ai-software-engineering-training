@@ -1,0 +1,13 @@
+#kaocha/v1
+{:tests [{:id :unit
+          :test-paths ["tests"]
+          :source-paths ["src"]
+          :ns-patterns ["-test$"]}]
+ :reporter kaocha.report/documentation
+ :cloverage/opts {:src-ns-path ["src"]
+                  :ns-regex ["support\\..*"]
+                  :output "target/coverage"
+                  :html? true
+                  :text? true
+                  :summary? true
+                  :fail-threshold 85}}

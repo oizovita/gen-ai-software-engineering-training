@@ -1,0 +1,355 @@
+[
+  {
+    "customer_id": "CUST-1100",
+    "customer_email": "maria.100@example.com",
+    "customer_name": "Maria Garcia",
+    "subject": "Regression in CSV export",
+    "description": "Regression since v2.3: CSV export drops the last column. Expected behavior: all columns. Minor cosmetic thing, no rush.",
+    "status": "new",
+    "tags": [
+      "bug",
+      "vip"
+    ],
+    "assigned_to": "agent.kim",
+    "metadata": {
+      "source": "web_form",
+      "browser": "Chrome 120",
+      "device_type": "mobile"
+    },
+    "created_at": "2026-01-20T04:15:00Z"
+  },
+  {
+    "customer_id": "CUST-1101",
+    "customer_email": "li.101@example.com",
+    "customer_name": "Li Wei",
+    "subject": "Duplicate notifications",
+    "description": "Defect: every comment produces two notifications. Steps to reproduce: comment on any task. It is blocking our release, please fix asap.",
+    "status": "in_progress",
+    "tags": [
+      "bug"
+    ],
+    "metadata": {
+      "source": "email",
+      "browser": "Firefox 121",
+      "device_type": "tablet"
+    },
+    "created_at": "2026-02-21T05:15:00Z"
+  },
+  {
+    "customer_id": "CUST-1102",
+    "customer_email": "anna.102@example.com",
+    "customer_name": "Anna Novak",
+    "subject": "Thank you",
+    "description": "Just wanted to say thanks to the support team for the quick help last week. This is critical for us.",
+    "status": "waiting_customer",
+    "tags": [
+      "other"
+    ],
+    "assigned_to": "agent.alex",
+    "metadata": {
+      "source": "api",
+      "browser": "Safari 17",
+      "device_type": "desktop"
+    },
+    "created_at": "2026-03-22T06:15:00Z"
+  },
+  {
+    "customer_id": "CUST-1103",
+    "customer_email": "tom.103@example.com",
+    "customer_name": "Tom Brown",
+    "subject": "Office address",
+    "description": "What is the postal address of your office for sending documents?",
+    "status": "resolved",
+    "tags": [
+      "other"
+    ],
+    "assigned_to": "agent.kim",
+    "metadata": {
+      "source": "chat",
+      "browser": "Edge 120",
+      "device_type": "mobile"
+    },
+    "created_at": "2026-04-23T07:15:00Z"
+  },
+  {
+    "customer_id": "CUST-1104",
+    "customer_email": "sara.104@example.com",
+    "customer_name": "Sara Cohen",
+    "subject": "Can't access my account",
+    "description": "I can't access my account after the password reset email never arrived. Security concern: someone else may see my data.",
+    "status": "closed",
+    "tags": [
+      "account"
+    ],
+    "metadata": {
+      "source": "phone",
+      "device_type": "tablet"
+    },
+    "created_at": "2026-05-24T08:15:00Z"
+  },
+  {
+    "customer_id": "CUST-1105",
+    "customer_email": "ivan.105@example.com",
+    "customer_name": "Ivan Petrenko",
+    "subject": "2FA code not received",
+    "description": "The verification code for 2FA never arrives by SMS, so I cannot sign in. This is important.",
+    "status": "new",
+    "tags": [
+      "account",
+      "vip"
+    ],
+    "assigned_to": "agent.alex",
+    "metadata": {
+      "source": "web_form",
+      "browser": "Chrome 120",
+      "device_type": "desktop"
+    },
+    "created_at": "2026-06-25T09:15:00Z"
+  },
+  {
+    "customer_id": "CUST-1106",
+    "customer_email": "emma.106@example.com",
+    "customer_name": "Emma Wilson",
+    "subject": "Locked out after login attempts",
+    "description": "I was locked out after three failed login attempts and need help to unlock it. Production down for the whole team!",
+    "status": "new",
+    "tags": [
+      "account"
+    ],
+    "assigned_to": "agent.kim",
+    "metadata": {
+      "source": "email",
+      "browser": "Firefox 121",
+      "device_type": "mobile"
+    },
+    "created_at": "2026-07-26T10:15:00Z"
+  },
+  {
+    "customer_id": "CUST-1107",
+    "customer_email": "lucas.107@example.com",
+    "customer_name": "Lucas Silva",
+    "subject": "SSO login loop",
+    "description": "Our SSO authentication keeps redirecting back to the login page in a loop.",
+    "status": "new",
+    "tags": [
+      "account"
+    ],
+    "metadata": {
+      "source": "api",
+      "browser": "Safari 17",
+      "device_type": "tablet"
+    },
+    "created_at": "2026-08-27T11:15:00Z"
+  },
+  {
+    "customer_id": "CUST-1108",
+    "customer_email": "jane.108@example.com",
+    "customer_name": "Jane Doe",
+    "subject": "Forgot username",
+    "description": "I forgot my username and the recovery form does not recognise my email.",
+    "status": "in_progress",
+    "tags": [
+      "account"
+    ],
+    "assigned_to": "agent.alex",
+    "metadata": {
+      "source": "chat",
+      "browser": "Edge 120",
+      "device_type": "desktop"
+    },
+    "created_at": "2026-09-01T12:15:00Z"
+  },
+  {
+    "customer_id": "CUST-1109",
+    "customer_email": "john.109@example.com",
+    "customer_name": "John Smith",
+    "subject": "App crashes on startup",
+    "description": "The desktop app crashes immediately on startup since the latest update. Minor cosmetic thing, no rush.",
+    "status": "waiting_customer",
+    "tags": [
+      "technical"
+    ],
+    "assigned_to": "agent.kim",
+    "metadata": {
+      "source": "phone",
+      "device_type": "mobile"
+    },
+    "created_at": "2026-10-02T13:15:00Z"
+  },
+  {
+    "customer_id": "CUST-1110",
+    "customer_email": "olena.110@example.com",
+    "customer_name": "Olena Koval",
+    "subject": "Sync not working",
+    "description": "File sync is not working between my laptop and phone, changes never appear. It is blocking our release, please fix asap.",
+    "status": "resolved",
+    "tags": [
+      "technical",
+      "vip"
+    ],
+    "metadata": {
+      "source": "web_form",
+      "browser": "Chrome 120",
+      "device_type": "tablet"
+    },
+    "created_at": "2026-01-03T14:15:00Z"
+  },
+  {
+    "customer_id": "CUST-1111",
+    "customer_email": "ahmed.111@example.com",
+    "customer_name": "Ahmed Ali",
+    "subject": "Timeout when uploading",
+    "description": "Uploading files larger than 50 MB fails with a timeout error every time. This is critical for us.",
+    "status": "closed",
+    "tags": [
+      "technical"
+    ],
+    "assigned_to": "agent.alex",
+    "metadata": {
+      "source": "email",
+      "browser": "Firefox 121",
+      "device_type": "desktop"
+    },
+    "created_at": "2026-02-04T15:15:00Z"
+  },
+  {
+    "customer_id": "CUST-1112",
+    "customer_email": "maria.112@example.com",
+    "customer_name": "Maria Garcia",
+    "subject": "Dashboard very slow",
+    "description": "The analytics dashboard is extremely slow and freezes for a minute when loading.",
+    "status": "new",
+    "tags": [
+      "technical"
+    ],
+    "assigned_to": "agent.kim",
+    "metadata": {
+      "source": "api",
+      "browser": "Safari 17",
+      "device_type": "mobile"
+    },
+    "created_at": "2026-03-05T16:15:00Z"
+  },
+  {
+    "customer_id": "CUST-1113",
+    "customer_email": "li.113@example.com",
+    "customer_name": "Li Wei",
+    "subject": "Error 500 on settings page",
+    "description": "Opening the settings page shows an error 500 and the page is broken. Security concern: someone else may see my data.",
+    "status": "new",
+    "tags": [
+      "technical"
+    ],
+    "metadata": {
+      "source": "chat",
+      "browser": "Edge 120",
+      "device_type": "tablet"
+    },
+    "created_at": "2026-04-06T17:15:00Z"
+  },
+  {
+    "customer_id": "CUST-1114",
+    "customer_email": "anna.114@example.com",
+    "customer_name": "Anna Novak",
+    "subject": "Charged twice this month",
+    "description": "I was charged twice for my subscription this month, please refund one payment. This is important.",
+    "status": "new",
+    "tags": [
+      "billing"
+    ],
+    "assigned_to": "agent.alex",
+    "metadata": {
+      "source": "phone",
+      "device_type": "desktop"
+    },
+    "created_at": "2026-05-07T18:15:00Z"
+  },
+  {
+    "customer_id": "CUST-1115",
+    "customer_email": "tom.115@example.com",
+    "customer_name": "Tom Brown",
+    "subject": "Need invoice for March",
+    "description": "Could you send me the invoice for March? I need it for my company records. Production down for the whole team!",
+    "status": "in_progress",
+    "tags": [
+      "billing",
+      "vip"
+    ],
+    "assigned_to": "agent.kim",
+    "metadata": {
+      "source": "web_form",
+      "browser": "Chrome 120",
+      "device_type": "mobile"
+    },
+    "created_at": "2026-06-08T19:15:00Z"
+  },
+  {
+    "customer_id": "CUST-1116",
+    "customer_email": "sara.116@example.com",
+    "customer_name": "Sara Cohen",
+    "subject": "Refund request",
+    "description": "I cancelled within the trial period and would like a refund of the charge.",
+    "status": "waiting_customer",
+    "tags": [
+      "billing"
+    ],
+    "metadata": {
+      "source": "email",
+      "browser": "Firefox 121",
+      "device_type": "tablet"
+    },
+    "created_at": "2026-07-09T20:15:00Z"
+  },
+  {
+    "customer_id": "CUST-1117",
+    "customer_email": "ivan.117@example.com",
+    "customer_name": "Ivan Petrenko",
+    "subject": "Update credit card",
+    "description": "How do I update the credit card used for billing on my account?",
+    "status": "resolved",
+    "tags": [
+      "billing"
+    ],
+    "assigned_to": "agent.alex",
+    "metadata": {
+      "source": "api",
+      "browser": "Safari 17",
+      "device_type": "desktop"
+    },
+    "created_at": "2026-08-10T21:15:00Z"
+  },
+  {
+    "customer_id": "CUST-1118",
+    "customer_email": "emma.118@example.com",
+    "customer_name": "Emma Wilson",
+    "subject": "Pricing for team plan",
+    "description": "What is the pricing for the team plan if we add five more seats? Minor cosmetic thing, no rush.",
+    "status": "closed",
+    "tags": [
+      "billing"
+    ],
+    "assigned_to": "agent.kim",
+    "metadata": {
+      "source": "chat",
+      "browser": "Edge 120",
+      "device_type": "mobile"
+    },
+    "created_at": "2026-09-11T22:15:00Z"
+  },
+  {
+    "customer_id": "CUST-1119",
+    "customer_email": "lucas.119@example.com",
+    "customer_name": "Lucas Silva",
+    "subject": "Dark mode please",
+    "description": "It would be nice to have a dark mode option in the web app for night work. It is blocking our release, please fix asap.",
+    "status": "new",
+    "tags": [
+      "feature"
+    ],
+    "metadata": {
+      "source": "phone",
+      "device_type": "tablet"
+    },
+    "created_at": "2026-10-12T23:15:00Z"
+  }
+]
