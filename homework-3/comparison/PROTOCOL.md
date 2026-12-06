@@ -16,10 +16,10 @@ compare the results fairly. The only thing that should differ between runs is th
 | Variable | Fixed to | Enforced by |
 |----------|----------|-------------|
 | Input | [BRIEF.md](BRIEF.md), unchanged | `run.sh new` copies it; it is the only project file |
-| Model | `claude-opus-5-5` | Workspace `.claude/settings.json` |
+| Model | `claude-opus-5-5` | Settings file passed with `claude --settings` (printed by `run.sh new`) |
 | Agent harness | Claude Code CLI for every tool | All tools installed with their Claude Code integration |
-| Plugins & skills | All user plugins off; superpowers on only for its own run. User-level skills (`~/.claude/skills`) and built-in skills stay on, the same in every run | Workspace `.claude/settings.json` (`enabledPlugins`); checked headlessly on 2026-12-06 |
-| Workspace | Fresh empty git repo outside this repository | `run.sh new` creates `~/spec-runs/hw3-<tool>` and refuses a runs dir inside the repo |
+| Plugins & skills | All user plugins off; superpowers on only for its own run. User-level skills (`~/.claude/skills`) and built-in skills stay on, the same in every run | `enabledPlugins` in the `--settings` file; checked headlessly on 2026-12-06 |
+| Workspace | Fresh git repo outside this repository holding **only `BRIEF.md`**, with neutral commit messages | `run.sh new` creates `~/spec-runs/hw3-<tool>`; settings and snapshot markers live in `~/spec-runs/.state`, which the run cannot read |
 | Memory | Auto-memory off; claude-mem off; new session per run | `autoMemoryEnabled: false`, plugin disabled, no `--resume`/`--continue` across tools |
 | Plans | Written into the workspace (`./plans`), not the shared `~/.claude/plans` | `plansDirectory: "plans"`; collected with the rest |
 | Cross-run reads | The repo, other runs, `~/.claude/{plans,projects}`, `~/.claude-mem` are unreadable | `permissions.deny` Read/Edit rules (checked: reading a sibling run fails) |
@@ -57,7 +57,8 @@ scripts/run.sh new <tool>          # prints the exact next commands for that too
 #   ... install/init the tool in the workspace as printed ...
 scripts/run.sh mark-init <tool>
 #   ... run the tool in Claude Code following the rules above, fill specs/<tool>/RUN-LOG.md ...
-scripts/run.sh collect <tool>      # plan-mode: also pass the plan file path
+scripts/run.sh collect <tool>
+#   to redo a run: scripts/run.sh archive <tool>  (moves workspace + transcripts to ~/spec-runs/.archive)
 ```
 
 After all runs:
@@ -80,6 +81,14 @@ These are written **after** all runs, so none of them can leak into a tool's inp
 - `homework-3/agents.md` and the editor rules (`homework-3/.claude/` or `.cursor/rules/`).
 - `homework-3/README.md`: student summary, rationale, best-practice references, and the tool comparison
   (scores, metrics, observations).
+
+## Incidents
+
+- **plan-mode, first attempt (2026-12-06):** the session ran `git show` and printed the workspace
+  `.claude/settings.json`, which then held the isolation config (plugin list, repo path, names of the
+  other runs). No content leaked, but the model could tell it was part of a comparison. Fix: settings
+  moved out of the workspace into `--settings`, neutral commit messages. The run was archived and
+  redone; the first attempt is kept in `~/spec-runs/.archive` as an extra observation.
 
 ## Known limits of this comparison
 
