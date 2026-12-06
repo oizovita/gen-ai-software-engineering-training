@@ -43,6 +43,7 @@ still earns the points.
 | B5 | Decision-sheet recall | Share of D1–D18 facts that appear in the final output (facts it never asked about can only come from assumptions) |
 | B6 | Cost / tokens | From `/cost` or `/usage` at the end of each Claude Code session, if available |
 | B7 | Artifacts | Number of files and words (from `run.sh metrics`) |
+| B8 | Open questions identified | Questions the output lists as open (not asked during the run), and how many of them the decision sheet would have answered. Never answered during the run: the tool spotted the gap but did not ask |
 
 ## C. Subjective (after all runs)
 
