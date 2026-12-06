@@ -4,23 +4,23 @@
 
 ## A. Spec quality (0–3 each, see [RUBRIC.md](RUBRIC.md))
 
-Self = my score. Judge = blind judge score.
+Two blind LLM judges per spec (`scripts/judge.sh`), each cell `Opus 5.5 / Fable 5.1`. No self-scoring: I chose to rely on the judges only. Letters were revealed after all 12 judges finished; raw verdicts and `key.json` are in [judging/](judging/).
 
-| ID | Criterion | Spec Kit (self / judge) | OpenSpec | BMAD | Superpowers | Plan mode | Grill-me |
+| ID | Criterion | Spec Kit | OpenSpec | BMAD | Superpowers | Plan mode | Grill-me |
 |----|-----------|-------------------------|----------|------|-------------|-----------|----------|
-| A1 | High-level objective | | | | | | |
-| A2 | Mid-level objectives | | | | | | |
-| A3 | Non-functional & policy | | | | | | |
-| A4 | Implementation notes | | | | | | |
-| A5 | Context begin/end | | | | | | |
-| A6 | Low-level tasks | | | | | | |
-| A7 | Traceability | | | | | | |
-| A8 | Edge cases | | | | | | |
-| A9 | Verification | | | | | | |
-| A10 | Performance | | | | | | |
-| A11 | Regulated-domain realism | | | | | | |
-| A12 | Correctness & consistency | | | | | | |
-| | **Total (of 36)** | | | | | | |
+| A1 | High-level objective | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 3 |
+| A2 | Mid-level objectives | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 3 |
+| A3 | Non-functional & policy | 2 / 3 | 2 / 3 | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 3 |
+| A4 | Implementation notes | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 3 |
+| A5 | Context begin/end | 2 / 2 | 2 / 2 | 2 / 3 | 3 / 2 | 1 / 2 | 2 / 2 |
+| A6 | Low-level tasks | 3 / 3 | 3 / 3 | 1 / 2 | 3 / 3 | 1 / 1 | 3 / 3 |
+| A7 | Traceability | 2 / 2 | 1 / 2 | 2 / 3 | 2 / 3 | 2 / 2 | 2 / 2 |
+| A8 | Edge cases | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 3 | 2 / 3 |
+| A9 | Verification | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 3 | 2 / 2 | 3 / 3 |
+| A10 | Performance | 2 / 2 | 1 / 2 | 2 / 2 | 2 / 2 | 2 / 2 | 2 / 2 |
+| A11 | Regulated-domain realism | 2 / 2 | 2 / 2 | 2 / 2 | 2 / 2 | 2 / 3 | 3 / 3 |
+| A12 | Correctness & consistency | 2 / 2 | 2 / 2 | 2 / 2 | 2 / 2 | 2 / 2 | 2 / 2 |
+| | **Total (of 36)** | **30 / 31** (Σ 61) | **28 / 31** (Σ 59) | **29 / 32** (Σ 61) | **32 / 32** (Σ 64) | **27 / 29** (Σ 56) | **31 / 32** (Σ 63) |
 
 ## B. Process
 
@@ -51,7 +51,27 @@ run (they were not asked). A question counts as "sheet would answer" when a D-ro
 
 ## Automatic metrics
 
-<!-- paste the output of `scripts/run.sh metrics` here -->
+| Metric | bmad | grill-me | openspec | plan-mode | spec-kit | superpowers |
+|---|---|---|---|---|---|---|
+| Files | 15 | 27 | 13 | 2 | 12 | 2 |
+| Words | 24235 | 11969 | 10504 | 15742 | 18972 | 16988 |
+| Headings | 173 | 73 | 194 | 82 | 143 | 86 |
+| Checkbox items | 0 | 138 | 51 | 0 | 142 | 80 |
+| Unique task IDs (Txxx) | 0 | 0 | 0 | 0 | 126 | 0 |
+| Task/story headings | 0 | 0 | 0 | 0 | 42 | 19 |
+| Acceptance markers | 0 | 1 | 206 | 15 | 9 | 4 |
+| Numeric targets | 64 | 57 | 23 | 34 | 73 | 73 |
+| Edge/failure mentions | 24 | 10 | 9 | 22 | 12 | 11 |
+| Decision facts (of 15) | 6 | 12 | 4 | 9 | 7 | 7 |
+
+Decision facts found:
+
+- bmad: missing D1 500k customers, D2 peak load, D3 GDPR, D4 EUR, D5 Visa debit, D10 1.5s auth budget, D12 OpenAPI, D17 7y retention, D18 EU residency
+- grill-me: missing D1 500k customers, D12 OpenAPI, D18 EU residency
+- openspec: missing D1 500k customers, D2 peak load, D3 PSD2/SCA, D3 GDPR, D5 Visa debit, D10 1.5s auth budget, D11 FastAPI, D11 PostgreSQL, D12 OpenAPI, D17 7y retention, D18 EU residency
+- plan-mode: missing D2 peak load, D3 GDPR, D11 FastAPI, D11 PostgreSQL, D12 OpenAPI, D18 EU residency
+- spec-kit: missing D1 500k customers, D3 PSD2/SCA, D3 GDPR, D5 Visa debit, D10 1.5s auth budget, D11 FastAPI, D17 7y retention, D18 EU residency
+- superpowers: missing D1 500k customers, D3 PSD2/SCA, D3 GDPR, D5 Visa debit, D10 1.5s auth budget, D12 OpenAPI, D17 7y retention, D18 EU residency
 
 ## C. Observations
 
