@@ -3,7 +3,8 @@
 
 Usage:
     compare.py metrics <specs-dir>          # markdown table, one column per tool
-    compare.py blind <specs-dir> <out-dir>  # one masked file per tool + key.json
+    compare.py blind <specs-dir> <out-dir>  # <out-dir>/<letter>/spec.md per tool + key.json
+    compare.py scores <blind-dir>           # judge scores table from <blind-dir>/results/
 
 <specs-dir> holds one folder per tool with the collected files in <tool>/output/.
 Standard library only.
@@ -52,7 +53,8 @@ DECISION_FACTS = {
 }
 
 TOOL_NAMES = re.compile(
-    r"spec[- ]?kit|speckit|\.?specify|openspec|opsx|bmad|superpowers?|plan[- ]mode|claude code",
+    r"spec[- ]?kit|speckit|\.?specify|openspec|opsx|bmad|bmod|superpowers?|plan[- ]mode|claude code"
+    r"|matt[- ]?pocock|mattpocock|grill(?:-me|ing)?",
     re.IGNORECASE,
 )
 
@@ -115,10 +117,30 @@ def cmd_blind(specs_dir, out_dir):
         parts = [f"# Specification {letter}\n"]
         for i, (_, text) in enumerate(read_texts(tool), 1):
             parts.append(f"\n\n---\n\n<!-- document {i} -->\n\n{TOOL_NAMES.sub('[tool]', text)}")
-        (out / f"spec-{letter}.md").write_text("".join(parts), encoding="utf-8")
+        (out / letter).mkdir(exist_ok=True)
+        (out / letter / "spec.md").write_text("".join(parts), encoding="utf-8")
         key[letter] = tool.name
     (out / "key.json").write_text(json.dumps(dict(sorted(key.items())), indent=2) + "\n", encoding="utf-8")
-    print(f"wrote {len(tools)} masked specs to {out} (key.json maps letters to tools; do not show it to the judge)")
+    print(f"wrote {len(tools)} masked specs to {out}/<letter>/spec.md (key.json maps letters to tools; do not show it to the judge)")
+
+
+SCORES_LINE = re.compile(r"SCORES:\s*(.+)")
+
+
+def cmd_scores(blind_dir):
+    results = Path(blind_dir) / "results"
+    rows = {}
+    for f in sorted(results.glob("*.md")):
+        letter, model = f.stem.split("-", 1)
+        lines = SCORES_LINE.findall(f.read_text(encoding="utf-8"))
+        scores = dict(kv.split("=") for kv in lines[-1].replace("`", "").split()) if lines else {}
+        rows.setdefault(letter, {})[model] = scores
+    models = sorted({m for r in rows.values() for m in r})
+    ids = [f"A{i}" for i in range(1, 13)] + ["TOTAL"]
+    print("| ID | " + " | ".join(f"{l} ({m.split('-')[1]})" for l in rows for m in models) + " |")
+    print("|---|" + "---|" * (len(rows) * len(models)))
+    for i in ids:
+        print(f"| {i} | " + " | ".join(rows[l].get(m, {}).get(i, "?") for l in rows for m in models) + " |")
 
 
 if __name__ == "__main__":
@@ -126,5 +148,7 @@ if __name__ == "__main__":
         cmd_metrics(sys.argv[2])
     elif len(sys.argv) == 4 and sys.argv[1] == "blind":
         cmd_blind(sys.argv[2], sys.argv[3])
+    elif len(sys.argv) == 3 and sys.argv[1] == "scores":
+        cmd_scores(sys.argv[2])
     else:
         sys.exit(__doc__)

@@ -6,7 +6,7 @@
 #   run.sh collect <tool> [file...]   copy everything generated since mark-init into specs/<tool>/output
 #   run.sh archive <tool>             move a workspace and its Claude transcripts aside to re-run
 #   run.sh metrics                    print the metrics table for all collected tools
-#   run.sh blind [out-dir]            write anonymized specs for blind judging
+#   run.sh blind [out-dir]            write anonymized specs for blind judging (one folder each)
 #
 # Tools: spec-kit openspec bmad superpowers plan-mode grill-me
 # Workspaces live in $SPEC_RUNS_DIR (default ~/spec-runs) so no tool sees the repo, its git history,
@@ -208,7 +208,8 @@ case "${1:-}" in
   metrics)   python3 "$HW_DIR/scripts/compare.py" metrics "$HW_DIR/specs" ;;
   blind)
     out="${2:-$RUNS_DIR/hw3-blind}"
+    [[ -e "$out" ]] && die "$out already exists; delete it to anonymize again"
     python3 "$HW_DIR/scripts/compare.py" blind "$HW_DIR/specs" "$out"
-    cp "$HW_DIR/comparison/BRIEF.md" "$HW_DIR/comparison/RUBRIC.md" "$out/" ;;
+    for d in "$out"/*/; do cp "$HW_DIR/comparison/BRIEF.md" "$HW_DIR/comparison/RUBRIC.md" "$d"; done ;;
   *)         sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac
