@@ -1,6 +1,6 @@
 # Comparison protocol
 
-Goal: produce the homework-3 specification with five spec-driven tools from **identical input** and
+Goal: produce the homework-3 specification with six spec-driven tools (the sixth, grill-me, added after the first five runs) from **identical input** and
 compare the results fairly. The only thing that should differ between runs is the tool.
 
 | Tool | Version | Native flow (stop point) |
@@ -10,6 +10,7 @@ compare the results fairly. The only thing that should differ between runs is th
 | BMAD Method | record at install (`npx bmad-method@latest`) | analyst brief → PRD → architecture → epics & stories (stop before dev) |
 | Superpowers | plugin 7.0.2 | brainstorming → design doc → writing-plans (stop before executing the plan) |
 | Claude Code plan mode | Claude Code built-in | plan → approve → Claude writes the spec (baseline, no framework) |
+| Matt Pocock skills (grill-me) | `mattpocock-skills` plugin 1.3.1 | init: `setup-matt-pocock-skills` (local tracker) → grill-me interview rounds → to-spec → to-tickets (stop once tickets are written) |
 
 ## Controlled variables
 
@@ -18,7 +19,7 @@ compare the results fairly. The only thing that should differ between runs is th
 | Input | [BRIEF.md](BRIEF.md), unchanged | `run.sh new` copies it; it is the only project file |
 | Model | `claude-opus-5-5` | Settings file passed with `claude --settings` (printed by `run.sh new`) |
 | Agent harness | Claude Code CLI for every tool | All tools installed with their Claude Code integration |
-| Plugins & skills | All user plugins off; superpowers on only for its own run. User-level skills (`~/.claude/skills`) and built-in skills stay on, the same in every run | `enabledPlugins` in the `--settings` file; checked headlessly on 2026-12-06 |
+| Plugins & skills | All user plugins off; superpowers / mattpocock-skills on only for their own run. User-level skills (`~/.claude/skills`) and built-in skills stay on, the same in every run | `enabledPlugins` in the `--settings` file; checked headlessly on 2026-12-06 |
 | Workspace | Fresh git repo outside this repository holding **only `BRIEF.md`**, with neutral commit messages | `run.sh new` creates `~/spec-runs/hw3-<tool>`; settings and snapshot markers live in `~/spec-runs/.state`, which the run cannot read |
 | Memory | Auto-memory off; claude-mem off; new session per run | `autoMemoryEnabled: false`, plugin disabled, no `--resume`/`--continue` across tools |
 | Plans | Written into the workspace (`./plans`), not the shared `~/.claude/plans` | `plansDirectory: "plans"`; collected with the rest |

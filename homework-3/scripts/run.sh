@@ -8,7 +8,7 @@
 #   run.sh metrics                    print the metrics table for all collected tools
 #   run.sh blind [out-dir]            write anonymized specs for blind judging
 #
-# Tools: spec-kit openspec bmad superpowers plan-mode
+# Tools: spec-kit openspec bmad superpowers plan-mode grill-me
 # Workspaces live in $SPEC_RUNS_DIR (default ~/spec-runs) so no tool sees the repo, its git history,
 # the other tools' output or DECISIONS.md. A workspace holds only BRIEF.md: the isolation settings
 # and snapshot markers live in $SPEC_RUNS_DIR/.state, which the run cannot read.
@@ -18,7 +18,7 @@ HW_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 RUNS_DIR="${SPEC_RUNS_DIR:-$HOME/spec-runs}"
 STATE_DIR="$RUNS_DIR/.state"
 ARCHIVE_DIR="$RUNS_DIR/.archive"
-TOOLS=(spec-kit openspec bmad superpowers plan-mode)
+TOOLS=(spec-kit openspec bmad superpowers plan-mode grill-me)
 MODEL="claude-opus-5-5"
 KICKOFF="Read BRIEF.md and write the specification it asks for."
 
@@ -41,7 +41,7 @@ transcripts_dir() {
 
 # Settings passed with --settings, kept outside the workspace so the run cannot read them:
 # - pin the model and switch off every user-level plugin, so skills such as grilling or
-#   domain-modeling cannot join uninvited (only the superpowers run gets its plugin);
+#   domain-modeling cannot join uninvited (only the superpowers and grill-me runs get their plugin);
 # - no auto-memory, so nothing carries over between sessions;
 # - plans go to <workspace>/plans instead of the shared ~/.claude/plans, and get collected;
 # - deny reads of the repo, the other runs, this state dir and Claude's global history/plan/memory.
@@ -56,6 +56,7 @@ except FileNotFoundError:
     enabled = {}
 plugins = {name: False for name in enabled}
 plugins["superpowers@claude-plugins-official"] = tool == "superpowers"
+plugins["mattpocock-skills@claude-plugins-official"] = tool == "grill-me"
 
 repo = os.path.dirname(os.path.realpath(hw_dir))
 blocked = [repo, f"{home}/.claude/plans", f"{home}/.claude/projects", f"{home}/.claude-mem"]
@@ -110,6 +111,14 @@ next_steps() {
       echo "  $CLAUDE_CMD --permission-mode plan"
       echo "    # then: $KICKOFF"
       echo "    # approve the plan and let it write the spec; the plan file lands in ./plans" ;;
+    grill-me)
+      echo "  $CLAUDE_CMD   # init session: /mattpocock-skills:setup-matt-pocock-skills"
+      echo "    # Local markdown tracker, defaults elsewhere, create CLAUDE.md when asked; then /cost, /exit"
+      echo "  $RUN mark-init $TOOL"
+      echo "  $CLAUDE_CMD"
+      echo "    # then: /mattpocock-skills:grill-me $KICKOFF"
+      echo "    # answer each round per question (D-row, or yes = its recommended answer), confirm shared understanding"
+      echo "    # then /mattpocock-skills:to-spec, then /mattpocock-skills:to-tickets; stop once tickets are written" ;;
   esac
 }
 

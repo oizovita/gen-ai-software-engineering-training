@@ -6,34 +6,34 @@
 
 Self = my score. Judge = blind judge score.
 
-| ID | Criterion | Spec Kit (self / judge) | OpenSpec | BMAD | Superpowers | Plan mode |
-|----|-----------|-------------------------|----------|------|-------------|-----------|
-| A1 | High-level objective | | | | | |
-| A2 | Mid-level objectives | | | | | |
-| A3 | Non-functional & policy | | | | | |
-| A4 | Implementation notes | | | | | |
-| A5 | Context begin/end | | | | | |
-| A6 | Low-level tasks | | | | | |
-| A7 | Traceability | | | | | |
-| A8 | Edge cases | | | | | |
-| A9 | Verification | | | | | |
-| A10 | Performance | | | | | |
-| A11 | Regulated-domain realism | | | | | |
-| A12 | Correctness & consistency | | | | | |
-| | **Total (of 36)** | | | | | |
+| ID | Criterion | Spec Kit (self / judge) | OpenSpec | BMAD | Superpowers | Plan mode | Grill-me |
+|----|-----------|-------------------------|----------|------|-------------|-----------|----------|
+| A1 | High-level objective | | | | | | |
+| A2 | Mid-level objectives | | | | | | |
+| A3 | Non-functional & policy | | | | | | |
+| A4 | Implementation notes | | | | | | |
+| A5 | Context begin/end | | | | | | |
+| A6 | Low-level tasks | | | | | | |
+| A7 | Traceability | | | | | | |
+| A8 | Edge cases | | | | | | |
+| A9 | Verification | | | | | | |
+| A10 | Performance | | | | | | |
+| A11 | Regulated-domain realism | | | | | | |
+| A12 | Correctness & consistency | | | | | | |
+| | **Total (of 36)** | | | | | | |
 
 ## B. Process
 
-| ID | Metric | Spec Kit | OpenSpec | BMAD | Superpowers | Plan mode |
-|----|--------|----------|----------|------|-------------|-----------|
-| B1 | Setup friction (min) | ~2 (`--ai` flag renamed) | ~1 | ~6 (install + `/bmad setup` session, $0.32) | ~1 | ~1 |
-| B2 | Wall-clock (min) | ~32 (incl. ~12 answering) | ~6.5 | ~59, stopped manually (6 sessions) | 24 (incl. ~4 answering) | ~10 |
-| B3 | Human messages | 6 | 1 | ~16 | 3 | 2 |
-| B4 | Questions asked / covered by sheet | 2 / 2 | 0 / 0 | 10 / 1 | 1 / 1 | 0 / 0 |
-| B5 | Decision facts in output (of 15) | 7 | 4 | 6 | 7 | 9 |
-| B6 | Cost | $3.77 | $1.40 | $17.69 | $3.92 | $1.91 |
-| B7 | Files / words | 12 / 18,972 | 13 / 10,504 | 15 / 24,235 | 2 / 16,988 | 2 / 15,742 |
-| B8 | Open questions listed / sheet would answer | 0 (asked instead; rest in Assumptions) / – | 8 / 3 (+1 partly) | 17 in SRS (32 on ticket) / 4 (+2 partly) | 0 (decisions logged instead) / – | 12 / 4 (+2 partly) |
+| ID | Metric | Spec Kit | OpenSpec | BMAD | Superpowers | Plan mode | Grill-me |
+|----|--------|----------|----------|------|-------------|-----------|----------|
+| B1 | Setup friction (min) | ~2 (`--ai` flag renamed) | ~1 | ~6 (install + `/bmad setup` session, $0.32) | ~1 | ~1 | |
+| B2 | Wall-clock (min) | ~32 (incl. ~12 answering) | ~6.5 | ~59, stopped manually (6 sessions) | 24 (incl. ~4 answering) | ~10 | |
+| B3 | Human messages | 6 | 1 | ~16 | 3 | 2 | |
+| B4 | Questions asked / covered by sheet | 2 / 2 | 0 / 0 | 10 / 1 | 1 / 1 | 0 / 0 | |
+| B5 | Decision facts in output (of 15) | 7 | 4 | 6 | 7 | 9 | |
+| B6 | Cost | $3.77 | $1.40 | $17.69 | $3.92 | $1.91 | |
+| B7 | Files / words | 12 / 18,972 | 13 / 10,504 | 15 / 24,235 | 2 / 16,988 | 2 / 15,742 | |
+| B8 | Open questions listed / sheet would answer | 0 (asked instead; rest in Assumptions) / – | 8 / 3 (+1 partly) | 17 in SRS (32 on ticket) / 4 (+2 partly) | 0 (decisions logged instead) / – | 12 / 4 (+2 partly) | |
 
 ### B8 detail: open questions vs the decision sheet
 
@@ -61,6 +61,7 @@ run (they were not asked). A question counts as "sheet would answer" when a D-ro
 | BMAD | | | |
 | Superpowers | | | |
 | Plan mode | | | |
+| Grill-me | | | |
 
 ## Verdict
 
