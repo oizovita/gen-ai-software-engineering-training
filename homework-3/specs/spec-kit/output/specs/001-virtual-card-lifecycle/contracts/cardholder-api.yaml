@@ -1,0 +1,247 @@
+openapi: 3.1.0
+info:
+  title: Card Service — Cardholder API
+  version: 1.0.0
+  description: |
+    Used by the bank's mobile/web app. Authenticated with the customer identity provider (OIDC).
+    A cardholder may only access cards linked to accounts they own (FR-037); other cards return 404.
+
+    Conventions:
+    - All commands (POST/PUT/DELETE) require `Idempotency-Key` (UUID). Same key + same body → stored
+      response; same key + different body → 422 IDEMPOTENCY_KEY_REUSED.
+    - Amounts are decimal strings in major units (e.g. "150.00"), never numbers. Scale must not
+      exceed the currency's ISO 4217 exponent; values are never rounded.
+    - State-changing commands return 202 with the card showing `pendingOperation` until the
+      processor confirms (FR-011). Clients poll GET /cards/{cardId} or rely on push notifications.
+    - Errors use the `Error` schema. Every rejection/denial is audited server-side.
+
+    Client UI obligations: hide revealed card details after 60 s or on leaving the screen
+    (FR-031); show reference time zone next to daily/monthly limits (FR-022); show "Frozen by the
+    bank — contact support" when `holds` contains BANK, never the internal reason (FR-016).
+servers:
+  - url: https://api.bank.example/v1/cardholder
+security:
+  - customerOidc: []
+paths:
+  /cards:
+    get:
+      operationId: listCards
+      summary: List the cardholder's cards (all states)
+      parameters:
+        - { name: accountId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Cards
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Card' } }
+    post:
+      operationId: createCard
+      summary: Request a new virtual card (FR-001–FR-006)
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateCardRequest' }
+      responses:
+        '202': { $ref: '#/components/responses/CardAccepted' }
+        '400': { $ref: '#/components/responses/Error' }   # VALIDATION_FAILED, NICKNAME_LOOKS_LIKE_CARD_NUMBER
+        '403': { $ref: '#/components/responses/Error' }   # ACCOUNT_NOT_OWNED
+        '409': { $ref: '#/components/responses/Error' }   # ACCOUNT_NOT_OPEN, CARD_LIMIT_REACHED
+        '422': { $ref: '#/components/responses/Error' }
+  /cards/{cardId}:
+    parameters: [ { $ref: '#/components/parameters/CardId' } ]
+    get:
+      operationId: getCard
+      responses:
+        '200':
+          description: Card
+          headers: { ETag: { schema: { type: string } } }
+          content: { application/json: { schema: { $ref: '#/components/schemas/Card' } } }
+        '404': { $ref: '#/components/responses/Error' }
+  /cards/{cardId}/freeze:
+    parameters: [ { $ref: '#/components/parameters/CardId' } ]
+    post:
+      operationId: freezeCard
+      summary: Place the cardholder hold (FR-013). Idempotent; no-op if already present.
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      responses:
+        '202': { $ref: '#/components/responses/CardAccepted' }
+        '409': { $ref: '#/components/responses/Error' }   # INVALID_TRANSITION
+    delete:
+      operationId: unfreezeCard
+      summary: Lift the cardholder hold. Card stays FROZEN if a BANK hold exists (FR-016).
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      responses:
+        '202': { $ref: '#/components/responses/CardAccepted' }
+        '409': { $ref: '#/components/responses/Error' }   # INVALID_TRANSITION, OPERATION_IN_PROGRESS, ACCOUNT_NOT_OPEN
+  /cards/{cardId}/limits:
+    parameters: [ { $ref: '#/components/parameters/CardId' } ]
+    put:
+      operationId: setLimits
+      summary: Replace the full limit set (FR-018–FR-023). `null` removes a limit.
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { name: If-Match, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/LimitSet' } } }
+      responses:
+        '202': { $ref: '#/components/responses/CardAccepted' }
+        '400': { $ref: '#/components/responses/Error' }   # INVALID_AMOUNT, AMOUNT_ABOVE_PRODUCT_MAX, LIMITS_INCONSISTENT
+        '409': { $ref: '#/components/responses/Error' }   # INVALID_TRANSITION, OPERATION_IN_PROGRESS
+        '412': { $ref: '#/components/responses/Error' }   # STALE_VERSION
+  /cards/{cardId}/close:
+    parameters: [ { $ref: '#/components/parameters/CardId' } ]
+    post:
+      operationId: closeCard
+      summary: Permanently close (FR-028). Requires step-up auth (acr + auth_time ≤ 5 min).
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirmPermanent]
+              properties: { confirmPermanent: { const: true } }
+      responses:
+        '202': { $ref: '#/components/responses/CardAccepted' }
+        '401': { $ref: '#/components/responses/Error' }   # STEP_UP_REQUIRED
+        '409': { $ref: '#/components/responses/Error' }   # INVALID_TRANSITION, OPERATION_IN_PROGRESS
+  /cards/{cardId}/reveal-sessions:
+    parameters: [ { $ref: '#/components/parameters/CardId' } ]
+    post:
+      operationId: createRevealSession
+      summary: |
+        Mint a short-lived, single-use processor display token for the processor's PCI-compliant
+        iframe/SDK (FR-030–FR-032). The response never contains card details. Requires step-up.
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      responses:
+        '201':
+          description: Display session
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [displayToken, expiresAt]
+                properties:
+                  displayToken: { type: string, description: Opaque processor token, ≤ 60 s, single use }
+                  expiresAt: { type: string, format: date-time }
+        '401': { $ref: '#/components/responses/Error' }   # STEP_UP_REQUIRED
+        '409': { $ref: '#/components/responses/Error' }   # CARD_NOT_ACTIVE
+  /cards/{cardId}/transactions:
+    parameters: [ { $ref: '#/components/parameters/CardId' } ]
+    get:
+      operationId: listTransactions
+      summary: Newest first, date-range filter, cursor paging (FR-024–FR-027)
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        '200':
+          description: Page of transactions
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Transaction' } }
+                  nextCursor: { type: [string, 'null'] }
+components:
+  securitySchemes:
+    customerOidc:
+      type: openIdConnect
+      openIdConnectUrl: https://id.bank.example/.well-known/openid-configuration
+  parameters:
+    CardId: { name: cardId, in: path, required: true, schema: { type: string, format: uuid } }
+    IdempotencyKey: { name: Idempotency-Key, in: header, required: true, schema: { type: string, format: uuid } }
+  responses:
+    CardAccepted:
+      description: Accepted; see pendingOperation
+      content: { application/json: { schema: { $ref: '#/components/schemas/Card' } } }
+    Error:
+      description: Error
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  schemas:
+    Amount:
+      type: string
+      pattern: '^[0-9]{1,15}(\.[0-9]{1,3})?$'
+      description: Major units; scale validated against currency exponent server-side
+    Currency: { type: string, pattern: '^[A-Z]{3}$' }
+    CreateCardRequest:
+      type: object
+      required: [accountId]
+      properties:
+        accountId: { type: string, format: uuid }
+        nickname: { type: string, maxLength: 30 }
+        limits: { $ref: '#/components/schemas/LimitSet' }
+    LimitSet:
+      type: object
+      properties:
+        perTransaction: { oneOf: [ { $ref: '#/components/schemas/Amount' }, { type: 'null' } ] }
+        daily: { oneOf: [ { $ref: '#/components/schemas/Amount' }, { type: 'null' } ] }
+        monthly: { oneOf: [ { $ref: '#/components/schemas/Amount' }, { type: 'null' } ] }
+    Limit:
+      type: object
+      required: [type, amount, currency, isProductMaximum, confirmed]
+      properties:
+        type: { enum: [PER_TRANSACTION, DAILY, MONTHLY] }
+        amount: { $ref: '#/components/schemas/Amount' }
+        currency: { $ref: '#/components/schemas/Currency' }
+        isProductMaximum: { type: boolean }
+        confirmed: { type: boolean }
+        resetTimeZone: { type: string, description: IANA zone, for DAILY/MONTHLY }
+    Card:
+      type: object
+      required: [id, accountId, status, currency, holds, limits, version]
+      properties:
+        id: { type: string, format: uuid }
+        accountId: { type: string, format: uuid }
+        last4: { type: [string, 'null'], pattern: '^[0-9]{4}$' }
+        expiryMonth: { type: [integer, 'null'] }
+        expiryYear: { type: [integer, 'null'] }
+        nickname: { type: [string, 'null'] }
+        currency: { $ref: '#/components/schemas/Currency' }
+        status: { enum: [PENDING_ISSUANCE, ACTIVE, FROZEN, EXPIRED, CLOSED, ISSUANCE_FAILED] }
+        pendingOperation:
+          type: [string, 'null']
+          enum: [ISSUING, FREEZE_IN_PROGRESS, UNFREEZE_IN_PROGRESS, LIMITS_UPDATING, CLOSING, null]
+        holds:
+          type: array
+          description: Origins of active holds; reasons are never exposed to cardholders
+          items: { enum: [CARDHOLDER, BANK] }
+        limits: { type: array, items: { $ref: '#/components/schemas/Limit' } }
+        version: { type: string }
+    Transaction:
+      type: object
+      required: [id, status, amount, currency, occurredAt]
+      properties:
+        id: { type: string, format: uuid }
+        status: { enum: [PENDING, SETTLED, DECLINED, REVERSED, REFUNDED] }
+        merchantName: { type: string }
+        amount: { $ref: '#/components/schemas/Amount' }
+        currency: { $ref: '#/components/schemas/Currency' }
+        originalAmount: { oneOf: [ { $ref: '#/components/schemas/Amount' }, { type: 'null' } ] }
+        originalCurrency: { type: [string, 'null'] }
+        declineCategory:
+          type: [string, 'null']
+          enum: [CARD_FROZEN, LIMIT_EXCEEDED, CARD_CLOSED, INSUFFICIENT_FUNDS, SUSPECTED_FRAUD, OTHER, null]
+        occurredAt: { type: string, format: date-time }
+        settledAt: { type: [string, 'null'], format: date-time }
+    Error:
+      type: object
+      required: [code, message, correlationId]
+      properties:
+        code:
+          enum: [VALIDATION_FAILED, NICKNAME_LOOKS_LIKE_CARD_NUMBER, INVALID_AMOUNT,
+                 AMOUNT_ABOVE_PRODUCT_MAX, LIMITS_INCONSISTENT, ACCOUNT_NOT_OWNED, ACCOUNT_NOT_OPEN,
+                 CARD_LIMIT_REACHED, INVALID_TRANSITION, OPERATION_IN_PROGRESS, STALE_VERSION,
+                 STEP_UP_REQUIRED, CARD_NOT_ACTIVE, BANK_HOLD_ACTIVE, IDEMPOTENCY_KEY_REUSED,
+                 FORBIDDEN, NOT_FOUND]
+        message: { type: string }
+        correlationId: { type: string }
