@@ -83,10 +83,10 @@ next_steps() {
   echo "  cd $WS"
   case "$TOOL" in
     spec-kit)
-      echo "  specify init --here --ai claude --script sh --force"
+      echo "  specify init --here --integration claude --script sh --force"
       echo "  $RUN mark-init $TOOL"
       echo "  $CLAUDE_CMD"
-      echo "    # then: /speckit.constitution, then /speckit.specify $KICKOFF"
+      echo "    # then the constitution command, then the specify command with: $KICKOFF (exact names: see .claude after init)"
       echo "    # then follow the tool's own next-step suggestions up to and including tasks" ;;
     openspec)
       echo "  openspec init --tools claude"
