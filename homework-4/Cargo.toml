@@ -1,0 +1,7 @@
+[package]
+name = "rcrypt"
+version = "0.1.0"
+edition = "2021"
+description = "A small command-line tool for simple text encryption (teaching project)"
+
+[dependencies]
