@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tickets>
+  <ticket>
+    <customer_id>CUST-1200</customer_id>
+    <customer_email>sara.200@example.com</customer_email>
+    <customer_name>Sara Cohen</customer_name>
+    <subject>Keyboard shortcuts</subject>
+    <description>I wish there were keyboard shortcuts for the most common actions. It is blocking our release, please fix asap.</description>
+    <status>waiting_customer</status>
+    <created_at>2026-01-12T08:15:00Z</created_at>
+    <tags><tag>feature</tag><tag>vip</tag></tags>
+    <metadata><source>web_form</source><browser>Chrome 120</browser><device_type>tablet</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1201</customer_id>
+    <customer_email>ivan.201@example.com</customer_email>
+    <customer_name>Ivan Petrenko</customer_name>
+    <subject>Bulk edit</subject>
+    <description>Could you add a bulk edit feature for changing many records at once? This is critical for us.</description>
+    <status>resolved</status>
+    <assigned_to>agent.alex</assigned_to>
+    <created_at>2026-02-13T09:15:00Z</created_at>
+    <tags><tag>feature</tag></tags>
+    <metadata><source>email</source><browser>Firefox 121</browser><device_type>desktop</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1202</customer_id>
+    <customer_email>emma.202@example.com</customer_email>
+    <customer_name>Emma Wilson</customer_name>
+    <subject>Date picker shows wrong month</subject>
+    <description>Steps to reproduce: open the calendar, pick 31 Jan. Expected behavior: Jan 31. Actual behavior: Mar 3.</description>
+    <status>closed</status>
+    <assigned_to>agent.kim</assigned_to>
+    <created_at>2026-03-14T10:15:00Z</created_at>
+    <tags><tag>bug</tag></tags>
+    <metadata><source>api</source><browser>Safari 17</browser><device_type>mobile</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1203</customer_id>
+    <customer_email>lucas.203@example.com</customer_email>
+    <customer_name>Lucas Silva</customer_name>
+    <subject>Search ignores accents</subject>
+    <description>Bug: searching for cafe does not find café. Steps to reproduce: type cafe in search. Security concern: someone else may see my data.</description>
+    <status>new</status>
+    <created_at>2026-04-15T11:15:00Z</created_at>
+    <tags><tag>bug</tag></tags>
+    <metadata><source>chat</source><browser>Edge 120</browser><device_type>tablet</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1204</customer_id>
+    <customer_email>jane.204@example.com</customer_email>
+    <customer_name>Jane Doe</customer_name>
+    <subject>Regression in CSV export</subject>
+    <description>Regression since v2.3: CSV export drops the last column. Expected behavior: all columns. This is important.</description>
+    <status>new</status>
+    <assigned_to>agent.alex</assigned_to>
+    <created_at>2026-05-16T12:15:00Z</created_at>
+    <tags><tag>bug</tag></tags>
+    <metadata><source>phone</source><device_type>desktop</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1205</customer_id>
+    <customer_email>john.205@example.com</customer_email>
+    <customer_name>John Smith</customer_name>
+    <subject>Duplicate notifications</subject>
+    <description>Defect: every comment produces two notifications. Steps to reproduce: comment on any task. Production down for the whole team!</description>
+    <status>new</status>
+    <assigned_to>agent.kim</assigned_to>
+    <created_at>2026-06-17T13:15:00Z</created_at>
+    <tags><tag>bug</tag><tag>vip</tag></tags>
+    <metadata><source>web_form</source><browser>Chrome 120</browser><device_type>mobile</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1206</customer_id>
+    <customer_email>olena.206@example.com</customer_email>
+    <customer_name>Olena Koval</customer_name>
+    <subject>Thank you</subject>
+    <description>Just wanted to say thanks to the support team for the quick help last week.</description>
+    <status>in_progress</status>
+    <created_at>2026-07-18T14:15:00Z</created_at>
+    <tags><tag>other</tag></tags>
+    <metadata><source>email</source><browser>Firefox 121</browser><device_type>tablet</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1207</customer_id>
+    <customer_email>ahmed.207@example.com</customer_email>
+    <customer_name>Ahmed Ali</customer_name>
+    <subject>Office address</subject>
+    <description>What is the postal address of your office for sending documents?</description>
+    <status>waiting_customer</status>
+    <assigned_to>agent.alex</assigned_to>
+    <created_at>2026-08-19T15:15:00Z</created_at>
+    <tags><tag>other</tag></tags>
+    <metadata><source>api</source><browser>Safari 17</browser><device_type>desktop</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1208</customer_id>
+    <customer_email>maria.208@example.com</customer_email>
+    <customer_name>Maria Garcia</customer_name>
+    <subject>Can't access my account</subject>
+    <description>I can't access my account after the password reset email never arrived. Minor cosmetic thing, no rush.</description>
+    <status>resolved</status>
+    <assigned_to>agent.kim</assigned_to>
+    <created_at>2026-09-20T16:15:00Z</created_at>
+    <tags><tag>account</tag></tags>
+    <metadata><source>chat</source><browser>Edge 120</browser><device_type>mobile</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1209</customer_id>
+    <customer_email>li.209@example.com</customer_email>
+    <customer_name>Li Wei</customer_name>
+    <subject>2FA code not received</subject>
+    <description>The verification code for 2FA never arrives by SMS, so I cannot sign in. It is blocking our release, please fix asap.</description>
+    <status>closed</status>
+    <created_at>2026-10-21T17:15:00Z</created_at>
+    <tags><tag>account</tag></tags>
+    <metadata><source>phone</source><device_type>tablet</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1210</customer_id>
+    <customer_email>anna.210@example.com</customer_email>
+    <customer_name>Anna Novak</customer_name>
+    <subject>Locked out after login attempts</subject>
+    <description>I was locked out after three failed login attempts and need help to unlock it. This is critical for us.</description>
+    <status>new</status>
+    <assigned_to>agent.alex</assigned_to>
+    <created_at>2026-01-22T18:15:00Z</created_at>
+    <tags><tag>account</tag><tag>vip</tag></tags>
+    <metadata><source>web_form</source><browser>Chrome 120</browser><device_type>desktop</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1211</customer_id>
+    <customer_email>tom.211@example.com</customer_email>
+    <customer_name>Tom Brown</customer_name>
+    <subject>SSO login loop</subject>
+    <description>Our SSO authentication keeps redirecting back to the login page in a loop.</description>
+    <status>new</status>
+    <assigned_to>agent.kim</assigned_to>
+    <created_at>2026-02-23T19:15:00Z</created_at>
+    <tags><tag>account</tag></tags>
+    <metadata><source>email</source><browser>Firefox 121</browser><device_type>mobile</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1212</customer_id>
+    <customer_email>sara.212@example.com</customer_email>
+    <customer_name>Sara Cohen</customer_name>
+    <subject>Forgot username</subject>
+    <description>I forgot my username and the recovery form does not recognise my email. Security concern: someone else may see my data.</description>
+    <status>new</status>
+    <created_at>2026-03-24T20:15:00Z</created_at>
+    <tags><tag>account</tag></tags>
+    <metadata><source>api</source><browser>Safari 17</browser><device_type>tablet</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1213</customer_id>
+    <customer_email>ivan.213@example.com</customer_email>
+    <customer_name>Ivan Petrenko</customer_name>
+    <subject>App crashes on startup</subject>
+    <description>The desktop app crashes immediately on startup since the latest update. This is important.</description>
+    <status>in_progress</status>
+    <assigned_to>agent.alex</assigned_to>
+    <created_at>2026-04-25T21:15:00Z</created_at>
+    <tags><tag>technical</tag></tags>
+    <metadata><source>chat</source><browser>Edge 120</browser><device_type>desktop</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1214</customer_id>
+    <customer_email>emma.214@example.com</customer_email>
+    <customer_name>Emma Wilson</customer_name>
+    <subject>Sync not working</subject>
+    <description>File sync is not working between my laptop and phone, changes never appear. Production down for the whole team!</description>
+    <status>waiting_customer</status>
+    <assigned_to>agent.kim</assigned_to>
+    <created_at>2026-05-26T22:15:00Z</created_at>
+    <tags><tag>technical</tag></tags>
+    <metadata><source>phone</source><device_type>mobile</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1215</customer_id>
+    <customer_email>lucas.215@example.com</customer_email>
+    <customer_name>Lucas Silva</customer_name>
+    <subject>Timeout when uploading</subject>
+    <description>Uploading files larger than 50 MB fails with a timeout error every time.</description>
+    <status>resolved</status>
+    <created_at>2026-06-27T23:15:00Z</created_at>
+    <tags><tag>technical</tag><tag>vip</tag></tags>
+    <metadata><source>web_form</source><browser>Chrome 120</browser><device_type>tablet</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1216</customer_id>
+    <customer_email>jane.216@example.com</customer_email>
+    <customer_name>Jane Doe</customer_name>
+    <subject>Dashboard very slow</subject>
+    <description>The analytics dashboard is extremely slow and freezes for a minute when loading.</description>
+    <status>closed</status>
+    <assigned_to>agent.alex</assigned_to>
+    <created_at>2026-07-01T00:15:00Z</created_at>
+    <tags><tag>technical</tag></tags>
+    <metadata><source>email</source><browser>Firefox 121</browser><device_type>desktop</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1217</customer_id>
+    <customer_email>john.217@example.com</customer_email>
+    <customer_name>John Smith</customer_name>
+    <subject>Error 500 on settings page</subject>
+    <description>Opening the settings page shows an error 500 and the page is broken. Minor cosmetic thing, no rush.</description>
+    <status>new</status>
+    <assigned_to>agent.kim</assigned_to>
+    <created_at>2026-08-02T01:15:00Z</created_at>
+    <tags><tag>technical</tag></tags>
+    <metadata><source>api</source><browser>Safari 17</browser><device_type>mobile</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1218</customer_id>
+    <customer_email>olena.218@example.com</customer_email>
+    <customer_name>Olena Koval</customer_name>
+    <subject>Charged twice this month</subject>
+    <description>I was charged twice for my subscription this month, please refund one payment. It is blocking our release, please fix asap.</description>
+    <status>new</status>
+    <created_at>2026-09-03T02:15:00Z</created_at>
+    <tags><tag>billing</tag></tags>
+    <metadata><source>chat</source><browser>Edge 120</browser><device_type>tablet</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1219</customer_id>
+    <customer_email>ahmed.219@example.com</customer_email>
+    <customer_name>Ahmed Ali</customer_name>
+    <subject>Need invoice for March</subject>
+    <description>Could you send me the invoice for March? I need it for my company records. This is critical for us.</description>
+    <status>new</status>
+    <assigned_to>agent.alex</assigned_to>
+    <created_at>2026-10-04T03:15:00Z</created_at>
+    <tags><tag>billing</tag></tags>
+    <metadata><source>phone</source><device_type>desktop</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1220</customer_id>
+    <customer_email>maria.220@example.com</customer_email>
+    <customer_name>Maria Garcia</customer_name>
+    <subject>Refund request</subject>
+    <description>I cancelled within the trial period and would like a refund of the charge.</description>
+    <status>in_progress</status>
+    <assigned_to>agent.kim</assigned_to>
+    <created_at>2026-01-05T04:15:00Z</created_at>
+    <tags><tag>billing</tag><tag>vip</tag></tags>
+    <metadata><source>web_form</source><browser>Chrome 120</browser><device_type>mobile</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1221</customer_id>
+    <customer_email>li.221@example.com</customer_email>
+    <customer_name>Li Wei</customer_name>
+    <subject>Update credit card</subject>
+    <description>How do I update the credit card used for billing on my account? Security concern: someone else may see my data.</description>
+    <status>waiting_customer</status>
+    <created_at>2026-02-06T05:15:00Z</created_at>
+    <tags><tag>billing</tag></tags>
+    <metadata><source>email</source><browser>Firefox 121</browser><device_type>tablet</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1222</customer_id>
+    <customer_email>anna.222@example.com</customer_email>
+    <customer_name>Anna Novak</customer_name>
+    <subject>Pricing for team plan</subject>
+    <description>What is the pricing for the team plan if we add five more seats? This is important.</description>
+    <status>resolved</status>
+    <assigned_to>agent.alex</assigned_to>
+    <created_at>2026-03-07T06:15:00Z</created_at>
+    <tags><tag>billing</tag></tags>
+    <metadata><source>api</source><browser>Safari 17</browser><device_type>desktop</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1223</customer_id>
+    <customer_email>tom.223@example.com</customer_email>
+    <customer_name>Tom Brown</customer_name>
+    <subject>Dark mode please</subject>
+    <description>It would be nice to have a dark mode option in the web app for night work. Production down for the whole team!</description>
+    <status>closed</status>
+    <assigned_to>agent.kim</assigned_to>
+    <created_at>2026-04-08T07:15:00Z</created_at>
+    <tags><tag>feature</tag></tags>
+    <metadata><source>chat</source><browser>Edge 120</browser><device_type>mobile</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1224</customer_id>
+    <customer_email>sara.224@example.com</customer_email>
+    <customer_name>Sara Cohen</customer_name>
+    <subject>Export to PDF</subject>
+    <description>Please add support for export to PDF from the reports screen.</description>
+    <status>new</status>
+    <created_at>2026-05-09T08:15:00Z</created_at>
+    <tags><tag>feature</tag></tags>
+    <metadata><source>phone</source><device_type>tablet</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1225</customer_id>
+    <customer_email>ivan.225@example.com</customer_email>
+    <customer_name>Ivan Petrenko</customer_name>
+    <subject>Integration with Slack</subject>
+    <description>An integration with Slack for notifications would be a great enhancement.</description>
+    <status>new</status>
+    <assigned_to>agent.alex</assigned_to>
+    <created_at>2026-06-10T09:15:00Z</created_at>
+    <tags><tag>feature</tag><tag>vip</tag></tags>
+    <metadata><source>web_form</source><browser>Chrome 120</browser><device_type>desktop</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1226</customer_id>
+    <customer_email>emma.226@example.com</customer_email>
+    <customer_name>Emma Wilson</customer_name>
+    <subject>Keyboard shortcuts</subject>
+    <description>I wish there were keyboard shortcuts for the most common actions. Minor cosmetic thing, no rush.</description>
+    <status>new</status>
+    <assigned_to>agent.kim</assigned_to>
+    <created_at>2026-07-11T10:15:00Z</created_at>
+    <tags><tag>feature</tag></tags>
+    <metadata><source>email</source><browser>Firefox 121</browser><device_type>mobile</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1227</customer_id>
+    <customer_email>lucas.227@example.com</customer_email>
+    <customer_name>Lucas Silva</customer_name>
+    <subject>Bulk edit</subject>
+    <description>Could you add a bulk edit feature for changing many records at once? It is blocking our release, please fix asap.</description>
+    <status>in_progress</status>
+    <created_at>2026-08-12T11:15:00Z</created_at>
+    <tags><tag>feature</tag></tags>
+    <metadata><source>api</source><browser>Safari 17</browser><device_type>tablet</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1228</customer_id>
+    <customer_email>jane.228@example.com</customer_email>
+    <customer_name>Jane Doe</customer_name>
+    <subject>Date picker shows wrong month</subject>
+    <description>Steps to reproduce: open the calendar, pick 31 Jan. Expected behavior: Jan 31. Actual behavior: Mar 3. This is critical for us.</description>
+    <status>waiting_customer</status>
+    <assigned_to>agent.alex</assigned_to>
+    <created_at>2026-09-13T12:15:00Z</created_at>
+    <tags><tag>bug</tag></tags>
+    <metadata><source>chat</source><browser>Edge 120</browser><device_type>desktop</device_type></metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1229</customer_id>
+    <customer_email>john.229@example.com</customer_email>
+    <customer_name>John Smith</customer_name>
+    <subject>Search ignores accents</subject>
+    <description>Bug: searching for cafe does not find café. Steps to reproduce: type cafe in search.</description>
+    <status>resolved</status>
+    <assigned_to>agent.kim</assigned_to>
+    <created_at>2026-10-14T13:15:00Z</created_at>
+    <tags><tag>bug</tag></tags>
+    <metadata><source>phone</source><device_type>mobile</device_type></metadata>
+  </ticket>
+</tickets>

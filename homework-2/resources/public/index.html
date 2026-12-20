@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support Desk</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Support Desk</h1>
+    <div class="actions">
+      <button id="btn-import" class="secondary">Import</button>
+      <button id="btn-new">New ticket</button>
+    </div>
+  </header>
+
+  <main>
+    <form id="filters" class="filters" aria-label="Filters">
+      <input type="search" name="q" placeholder="Search subject or description" aria-label="Search">
+      <select name="category" aria-label="Category"><option value="">All categories</option></select>
+      <select name="priority" aria-label="Priority"><option value="">All priorities</option></select>
+      <select name="status" aria-label="Status"><option value="">All statuses</option></select>
+      <button type="reset" class="link">Clear</button>
+    </form>
+
+    <p id="count" class="muted" aria-live="polite"></p>
+
+    <table class="tickets">
+      <thead>
+        <tr><th>Subject</th><th>Customer</th><th>Category</th><th>Priority</th><th>Status</th><th>Created</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="empty" class="empty" hidden>No tickets match. Create one or import a file.</p>
+  </main>
+
+  <!-- Ticket details -->
+  <dialog id="detail" class="drawer">
+    <div class="dialog-head">
+      <h2 id="d-subject"></h2>
+      <button class="icon" data-close aria-label="Close">×</button>
+    </div>
+    <div id="d-body"></div>
+    <div class="dialog-actions">
+      <button id="d-classify">Auto-classify</button>
+      <button id="d-edit" class="secondary">Edit</button>
+      <button id="d-delete" class="danger">Delete</button>
+    </div>
+  </dialog>
+
+  <!-- Create / edit -->
+  <dialog id="form-dialog">
+    <form id="ticket-form" novalidate>
+      <div class="dialog-head">
+        <h2 id="form-title">New ticket</h2>
+        <button type="button" class="icon" data-close aria-label="Close">×</button>
+      </div>
+      <div class="grid">
+        <label>Customer ID<input name="customer_id" required></label>
+        <label>Customer name<input name="customer_name" required></label>
+        <label class="wide">Customer email<input name="customer_email" type="email" required></label>
+        <label class="wide">Subject <small class="muted">1–200</small><input name="subject" maxlength="200" required></label>
+        <label class="wide">Description <small class="muted">10–2000</small><textarea name="description" rows="5" maxlength="2000" required></textarea></label>
+        <label>Category<select name="category"></select></label>
+        <label>Priority<select name="priority"></select></label>
+        <label>Status<select name="status"></select></label>
+        <label>Assigned to<input name="assigned_to"></label>
+        <label class="wide">Tags <small class="muted">comma separated</small><input name="tags"></label>
+        <label>Source<select name="metadata.source"><option value="">—</option></select></label>
+        <label>Device<select name="metadata.device_type"><option value="">—</option></select></label>
+        <label class="wide">Browser<input name="metadata.browser"></label>
+        <label class="wide check" id="auto-row"><input type="checkbox" name="auto_classify" checked> Auto-classify on create</label>
+      </div>
+      <div class="dialog-actions">
+        <button type="submit">Save</button>
+        <button type="button" class="secondary" data-close>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Import -->
+  <dialog id="import-dialog">
+    <form id="import-form">
+      <div class="dialog-head">
+        <h2>Import tickets</h2>
+        <button type="button" class="icon" data-close aria-label="Close">×</button>
+      </div>
+      <label>File (.csv, .json, .xml)<input type="file" name="file" accept=".csv,.json,.xml" required></label>
+      <label class="check"><input type="checkbox" name="auto_classify" checked> Auto-classify imported tickets</label>
+      <div id="import-result"></div>
+      <div class="dialog-actions">
+        <button type="submit">Upload</button>
+        <button type="button" class="secondary" data-close>Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toasts" aria-live="assertive"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

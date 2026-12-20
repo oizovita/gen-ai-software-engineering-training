@@ -1,0 +1,2 @@
+customer_id,customer_email,customer_name,subject,description
+CUST-1,a@example.com,"Unclosed quote,Subject,Description long enough

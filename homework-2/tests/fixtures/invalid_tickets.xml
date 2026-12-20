@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tickets>
+  <ticket>
+    <customer_id>CUST-1</customer_id>
+    <customer_email>valid@example.com</customer_email>
+    <customer_name>Valid</customer_name>
+    <subject>Export bug</subject>
+    <description>Steps to reproduce: export a report and open it.</description>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-2</customer_id>
+    <customer_email>no-at-sign</customer_email>
+    <customer_name>Bad Email</customer_name>
+    <subject>Question</subject>
+    <description>Short</description>
+    <priority>whenever</priority>
+  </ticket>
+  <note>not a ticket element</note>
+</tickets>
