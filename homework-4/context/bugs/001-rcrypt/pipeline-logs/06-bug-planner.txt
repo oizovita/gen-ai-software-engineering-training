@@ -1,0 +1,16 @@
+# Step 6: bug-planner
+model: claude-sonnet-5-5
+skills: none
+tools: Read,Grep,Glob,Write
+task: Bug folder: context/bugs/001-rcrypt. Security mode. Input: context/bugs/001-rcrypt/security-report.md. Write the plan to context/bugs/001-rcrypt/security-plan.md.
+
+I wrote the plan to `context/bugs/001-rcrypt/security-plan.md`. I didn't run any of it, including `cargo test`.
+
+It covers only SEC-1, the one HIGH finding, because the report has no CRITICAL or MEDIUM findings. The change is in `src/cli.rs`:
+- **Remove the default key:** delete `DEFAULT_KEY`.
+- **Fail without a key:** make the key lookup return the error `no key: pass --key KEY or set RCRYPT_KEY` instead of falling back.
+- **Docs:** update the module doc and `USAGE` to say a key is required and to prefer `RCRYPT_KEY` over `--key`.
+
+The existing empty-key check stays. The CLI interface and the `<ciphertext-hex>:<tag-hex>` output format don't change. The baseline tests all pass `--key` explicitly, so I expect them to keep passing.
+
+I left out the two LOW findings (SEC-2 and SEC-3) and the four INFO findings, since they're below the severity cutoff. Nothing needed to go under "Deferred" for new crates or cipher changes. The plan also lists manual verification commands with their expected output.

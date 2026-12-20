@@ -1,0 +1,14 @@
+# Step 9: unit-test-generator
+model: claude-sonnet-5-5
+skills: unit-tests-FIRST
+tools: Read,Grep,Glob,Edit,Write,Bash(cargo test:*),Bash(git diff:*)
+task: Bug folder: context/bugs/001-rcrypt. Fix summaries: context/bugs/001-rcrypt/fix-summary.md and context/bugs/001-rcrypt/security-fix-summary.md. Changes: context/bugs/001-rcrypt/changes.diff. Generate tests for the changed code only, run them and write context/bugs/001-rcrypt/test-report.md.
+
+I added 18 tests for the changed code, and all 27 tests pass under `cargo test`. That is 18 new plus the 9 baseline tests. I wrote the results to `context/bugs/001-rcrypt/test-report.md`, with Overall Status PASS.
+
+- **`tests/generated_cipher.rs`** (6 tests): covers the `decrypt` key-index fix at `src/cipher.rs:15`.
+- **`tests/generated_cli.rs`** (12 tests): covers the `cli::run` changes. That includes the empty-key guard, the "no key" error that replaced the default key, and `--key` taking precedence over `RCRYPT_KEY`. It also checks a known encryption vector, a round trip, a wrong-key rejection and the new help text.
+
+I did not run the new tests against the pre-fix code. I haven't seen them fail there, so the report says so.
+
+The security fix summary says the new key errors exit with code 1, but `main.rs` exits with 2. The tests call `cli::run` directly, so they don't check exit codes. I noted this in the report and changed no code.

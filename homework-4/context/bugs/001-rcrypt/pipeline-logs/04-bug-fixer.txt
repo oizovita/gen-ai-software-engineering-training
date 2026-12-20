@@ -1,0 +1,12 @@
+# Step 4: bug-fixer
+model: claude-haiku-5-5
+skills: none
+tools: Read,Grep,Glob,Edit,Write,Bash(cargo test:*),Bash(cargo build:*),Bash(cargo run:*)
+task: Bug folder: context/bugs/001-rcrypt. Apply the plan context/bugs/001-rcrypt/implementation-plan.md and write the summary to context/bugs/001-rcrypt/fix-summary.md.
+
+Both plan changes are applied, `cargo test` passes (9/9), and the summary is at `context/bugs/001-rcrypt/fix-summary.md`. Overall status: SUCCESS.
+
+- **Decrypt key indexing** (`src/cipher.rs:15`): `key[(i + 1) % key.len()]` is now `key[i % key.len()]`, so decrypt inverts encrypt. The plan's known ciphertext now decrypts to `hello world`, and a fresh round trip with key `k` also works.
+- **Empty key guard** (`src/cli.rs:32-35`): an empty key from `--key ""` now returns `error: key must not be empty` with exit code 2, before any panic. Verified for both encrypt and decrypt.
+
+One check is not verified by running it: `RCRYPT_KEY="" cargo run -q -- encrypt hi`. The sandbox required approval for that command, so I did not run it. It goes through the same `is_empty()` check as the `--key` path, but I confirmed that only by reading the code. The summary records this. I also ran the `$(...)` round trips as separate commands because the sandbox blocked the chained form.

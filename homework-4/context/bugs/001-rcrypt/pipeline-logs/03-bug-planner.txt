@@ -1,0 +1,14 @@
+# Step 3: bug-planner
+model: claude-sonnet-5-5
+skills: none
+tools: Read,Grep,Glob,Write
+task: Bug folder: context/bugs/001-rcrypt. Bug mode. Input: context/bugs/001-rcrypt/research/verified-research.md. Write the plan to context/bugs/001-rcrypt/implementation-plan.md.
+
+I wrote the plan to `context/bugs/001-rcrypt/implementation-plan.md`. It contains two changes. I haven't applied or run any of it.
+
+1. **Garbled decrypt (Symptom 1):** in `src/cipher.rs:15`, change `key[(i + 1) % key.len()]` to `key[i % key.len()]`. This makes `decrypt` use the same key index as `encrypt`. I left `encrypt` alone because `tests/baseline.rs:27` pins its indexing.
+2. **Empty-key crash (Symptom 2):** in `cli::run` in `src/cli.rs`, right after the key is resolved on line 32, add a check that returns `Err("key must not be empty")`. It runs before the command dispatch. It covers both `--key ""` and `RCRYPT_KEY=""`, and `main` already turns the error into exit code 2.
+
+The test command is `cargo test`. The plan also lists manual commands with expected output for both symptoms.
+
+One side effect of placing the check before the dispatch: an unknown command combined with an empty key reports the key error rather than the unknown-command message.

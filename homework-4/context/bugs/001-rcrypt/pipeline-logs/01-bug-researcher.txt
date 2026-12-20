@@ -1,0 +1,22 @@
+# Step 1: bug-researcher
+model: claude-opus-5-5
+skills: none
+tools: Read,Grep,Glob,Write,Bash(cargo test:*),Bash(cargo run:*),Bash(cargo build:*)
+task: Bug folder: context/bugs/001-rcrypt. Read context/bugs/001-rcrypt/bug-context.md, research the root cause of every symptom and write context/bugs/001-rcrypt/research/codebase-research.md.
+
+I wrote the research to `context/bugs/001-rcrypt/research/codebase-research.md`. Both symptoms reproduce, and each has a clear root cause.
+
+**Symptom 1: decrypt returns garbled text.** Decryption uses a different key byte than encryption for each character.
+- Encryption uses `key[i % key.len()]` (`src/cipher.rs:7`).
+- Decryption uses `key[(i + 1) % key.len()]` (`src/cipher.rs:15`), so every byte is undone with the next key byte.
+- With a one-letter key both work out to index 0, which is why it "seems to work". It's also why the existing test `cipher_decrypt_with_single_byte_key_restores_text` (`tests/baseline.rs:31`) didn't catch it.
+- The tag check still passes because the tag is computed over the encrypted text, not the original.
+- **Fix location:** change line 15 in `cipher::decrypt` to use the same key index as encryption.
+
+**Symptom 2: crash on an empty key.** Nothing checks that the key is non-empty.
+- `cli::run` passes the key on unchecked at `src/cli.rs:32`. An empty `--key ""` or `RCRYPT_KEY=""` reaches the cipher, where `i % key.len()` divides by zero (`src/cipher.rs:7`; line 15 in decrypt has the same problem).
+- The program exits with 101 (a panic) instead of the normal error exit code 2.
+- Encrypting empty text with an empty key doesn't crash: it prints `:cbf29ce484222325`. So a check only inside the cipher would miss that case.
+- **Fix location:** reject an empty key in `cli::run` right after line 32. `src/main.rs:11-14` already turns any error into a message on stderr and exit code 2. One check there covers the flag, the environment variable, encrypt and decrypt.
+
+**What I ran:** I reproduced Symptom 1 (with both the `secret` key and a one-letter key) and the `--key ""` crash with `cargo run`. I did not run the `RCRYPT_KEY=""` case because the sandbox blocked the command. The report says this and shows from the code why it takes the same path as `--key ""`. `cargo test` currently passes (9 tests).

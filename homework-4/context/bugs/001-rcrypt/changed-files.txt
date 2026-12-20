@@ -1,0 +1,7 @@
+src/cipher.rs
+src/cli.rs
+src/hex.rs
+src/lib.rs
+src/mac.rs
+src/main.rs
+tests/baseline.rs
