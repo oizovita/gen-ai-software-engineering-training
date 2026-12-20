@@ -102,6 +102,9 @@ command -v "$CLAUDE_BIN" > /dev/null || fail "$CLAUDE_BIN not found in PATH"
 command -v cargo > /dev/null || fail "cargo not found in PATH"
 mkdir -p "$LOG_DIR" "$BUG_DIR/research"
 BASE_COMMIT="$(git rev-parse HEAD)"
+# The diff for the security and test steps is taken against HEAD, so the app must be committed first.
+git diff --quiet HEAD -- src tests && [ -z "$(git ls-files --others --exclude-standard -- src tests)" ] \
+  || fail "src/ or tests/ has uncommitted changes; commit the starting state first"
 
 bold "Pipeline for $BUG_DIR (base commit ${BASE_COMMIT:0:7})"
 bold "Baseline tests:"
