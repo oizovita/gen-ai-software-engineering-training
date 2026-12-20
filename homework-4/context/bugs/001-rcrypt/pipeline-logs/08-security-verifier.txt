@@ -1,0 +1,28 @@
+# Step 8: security-verifier
+model: claude-opus-5-5
+skills: none
+tools: Read,Grep,Glob,Write,Bash(git diff:*),Bash(git status:*)
+task: Bug folder: context/bugs/001-rcrypt. Re-check after remediation. The first report is context/bugs/001-rcrypt/security-report.initial.md; mark each of its findings as fixed or still open. Fix summaries: context/bugs/001-rcrypt/fix-summary.md and context/bugs/001-rcrypt/security-fix-summary.md. Write context/bugs/001-rcrypt/security-report.md.
+
+The HIGH finding is fixed and nothing at MEDIUM or above is still open, so the report says **`Remediation required: no`**. I checked this by reading the code only: building and running the tool needed approval that I didn't have.
+
+The re-check is in `context/bugs/001-rcrypt/security-report.md`.
+
+**Status of the first report's findings:**
+
+| ID | Severity | Status |
+|----|----------|--------|
+| SEC-1 hardcoded default key | HIGH | **Fixed.** `DEFAULT_KEY` is gone. With no key, the tool now stops with an error (`src/cli.rs:32-34`). The empty-key check still runs after that. |
+| SEC-2 tag comparison is not constant-time | LOW | Still open (the plan deferred it) |
+| SEC-3 library functions panic on an empty key | LOW | Still open (deferred) |
+| SEC-4 key passed on the command line is visible | INFO | Still open, accepted. The docs now recommend `RCRYPT_KEY`. |
+| SEC-5 stray arguments printed to stderr | INFO | Still open |
+| SEC-6 teaching-grade cipher and tag | INFO | Accepted by the constraints |
+| SEC-7 no minimum key length | INFO | Still open |
+
+**New finding:** SEC-8 (INFO). If `RCRYPT_KEY` is set to a value that isn't valid UTF-8, it is treated as unset, so the error says there is no key. Before the fix, this case silently used the public default key. Now it stops with an error, which is safe, but the message can mislead.
+
+**Not yet confirmed by running:**
+- **Manual checks:** the no-key and `RCRYPT_KEY=""` checks have never been run, by me or by the fixer. The fix summary says five of its six checks were blocked.
+- **Exit code:** the plan expects `exit=1`, but `src/main.rs:13` exits with code 2. It is non-zero either way, so this isn't a security problem. Expect `exit=2` when you run the checks by hand.
+- **Missing test:** a unit test like `cli::run(&args(&["encrypt","hi"]), None).is_err()` would cover the no-key path without needing to run the binary.

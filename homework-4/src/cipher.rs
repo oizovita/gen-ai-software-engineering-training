@@ -12,6 +12,6 @@ pub fn encrypt(data: &[u8], key: &[u8]) -> Vec<u8> {
 pub fn decrypt(data: &[u8], key: &[u8]) -> Vec<u8> {
     data.iter()
         .enumerate()
-        .map(|(i, byte)| byte.wrapping_sub(key[(i + 1) % key.len()]))
+        .map(|(i, byte)| byte.wrapping_sub(key[i % key.len()]))
         .collect()
 }

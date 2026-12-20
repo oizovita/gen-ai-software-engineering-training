@@ -1,0 +1,12 @@
+# Step 7: bug-fixer
+model: claude-haiku-5-5
+skills: none
+tools: Read,Grep,Glob,Edit,Write,Bash(cargo test:*),Bash(cargo build:*),Bash(cargo run:*)
+task: Bug folder: context/bugs/001-rcrypt. Apply the plan context/bugs/001-rcrypt/security-plan.md and write the summary to context/bugs/001-rcrypt/security-fix-summary.md.
+
+The SEC-1 fix is applied and `cargo test` passes, but five of the six manual checks did not run because the sandbox asked for approval on each one.
+
+- **Change applied:** all four sub-steps (1a to 1d) in `src/cli.rs`. The hardcoded `DEFAULT_KEY` is gone. A missing key now fails with `no key: pass --key KEY or set RCRYPT_KEY`.
+- **Tests:** `cargo test` passed, with 9 tests passing in `tests/baseline.rs` and 0 failing.
+- **Manual verification:** only the `help` check ran, and its output matches the plan. The no-key, empty-key and `RCRYPT_KEY` / `--key` output checks were blocked. I did not substitute other evidence for them. Those still need to be run by hand to confirm the exit codes and the error path.
+- **Summary:** written to `context/bugs/001-rcrypt/security-fix-summary.md`. Its Overall Status is `SUCCESS` because the plan defines that as changes applied and tests passing. The summary also lists the blocked checks.

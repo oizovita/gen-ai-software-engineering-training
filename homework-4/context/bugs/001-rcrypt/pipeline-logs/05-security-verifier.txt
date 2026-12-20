@@ -1,0 +1,26 @@
+# Step 5: security-verifier
+model: claude-opus-5-5
+skills: none
+tools: Read,Grep,Glob,Write,Bash(git diff:*),Bash(git status:*)
+task: Bug folder: context/bugs/001-rcrypt. Review the changed code. Fix summary: context/bugs/001-rcrypt/fix-summary.md. Write context/bugs/001-rcrypt/security-report.md.
+
+The review found one HIGH issue, so the report ends with `Remediation required: yes`. It's in `context/bugs/001-rcrypt/security-report.md`.
+
+**The issue:** when no key is given by flag or by `RCRYPT_KEY`, the tool quietly falls back to a key written into the source (`DEFAULT_KEY` at `src/cli.rs:12`, used at `src/cli.rs:32`). Anyone with the source or the binary can decrypt those messages and forge their tags. The fix didn't introduce this; it was already in `cli.rs`. The new empty-key check doesn't catch it because the default key isn't empty.
+
+**Fix:** remove the default and return an error when no key is supplied. The `--key` / `RCRYPT_KEY` interface and the output format stay the same, and the existing tests all pass `--key`, so they should be unaffected.
+
+**The two code changes themselves are sound:**
+- **Decrypt fix:** `src/cipher.rs:15` now uses the same key position as encrypt.
+- **Empty-key check:** it runs after the key is chosen, so it covers both `--key ""` and `RCRYPT_KEY=""`.
+
+**Lower-severity findings:**
+- **LOW:** the tag check in `src/mac.rs:21` isn't constant-time. This is only hardening for a local command-line tool whose tag can be forged anyway.
+- **LOW:** `cipher::encrypt` and `cipher::decrypt` are public library functions and still panic on an empty key if called directly. Only the CLI checks for it.
+- **INFO (4):**
+  - A key passed with `--key` shows up in the process list and shell history. The interface is fixed by the constraints in `bug-context.md`.
+  - A mistyped extra argument is printed in the error message.
+  - The cipher and tag are weak by design; `bug-context.md` puts replacing them out of scope.
+  - There's no minimum key length.
+
+The other checks were clean: no injection paths, no added dependencies or `unsafe` code, no input that crashes the CLI, and no key in any error message. XSS and CSRF don't apply to a command-line tool.

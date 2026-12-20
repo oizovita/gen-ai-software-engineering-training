@@ -1,0 +1,22 @@
+# Step 2: research-verifier
+model: claude-opus-5-5
+skills: research-quality-measurement
+tools: Read,Grep,Glob,Write
+task: Bug folder: context/bugs/001-rcrypt. Verify context/bugs/001-rcrypt/research/codebase-research.md against the source and write context/bugs/001-rcrypt/research/verified-research.md.
+
+The research passes at level 3 (GOOD), so the Bug Planner can use it as is. I wrote the report to `context/bugs/001-rcrypt/research/verified-research.md`.
+
+I checked 38 claims: 32 verified, 1 slightly off, 1 wrong and 4 I couldn't check, for 94.1% accuracy. That is below the 95% needed for the top level, and that level also allows no wrong claims.
+
+**Both root causes are confirmed:**
+- **Garbled decrypt:** `src/cipher.rs:15` uses key byte `(i + 1) % key.len()`, but encrypt at `src/cipher.rs:7` uses `i % key.len()`. With a one-letter key both work out to 0, which is why that case works.
+- **Crash on an empty key:** `%` divides by `key.len() == 0` at `src/cipher.rs:7` and `src/cipher.rs:15`. Nothing checks for an empty key in `src/cli.rs:32`, and that applies to both `--key ""` and `RCRYPT_KEY=""`.
+
+**Problems found:**
+- **Wrong:** the research says panic column 48 is the `%`. Column 48 is actually the `i` at the start of `i % key.len()`, and the `%` is at column 50. The line number and the root cause are still correct.
+- **Slightly off:** the research lists `src/cli.rs:25`, `31` and `37` as the only places `cli::run` returns an error. It misses `src/cli.rs:36`, which passes on decrypt errors, including the tag mismatch at `src/cli.rs:73`. Its conclusion that the key is never checked still holds.
+- **Not checked:** I couldn't re-run the reproduction commands or `cargo test` because running them wasn't approved in this session. Those four claims (the decrypt output, the one-letter round trip, the panic with exit code 101, and the test results) are unconfirmed. Their details do agree with the code and with `bug-context.md`, and the test file does contain 9 tests.
+
+Both fix locations are confirmed:
+- **Garbled decrypt:** change `src/cipher.rs:15`.
+- **Empty-key crash:** add an empty-key check in `cli::run` between lines 32 and 34. That catches the empty key before the misleading tag-mismatch message.

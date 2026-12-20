@@ -1,0 +1,266 @@
+diff --git a/homework-4/src/cipher.rs b/homework-4/src/cipher.rs
+new file mode 100644
+index 0000000..45f7155
+--- /dev/null
++++ b/homework-4/src/cipher.rs
+@@ -0,0 +1,17 @@
++//! Repeating-key byte cipher (a Vigenère cipher over bytes).
++
++/// Encrypts `data` by adding the repeating `key` to each byte, modulo 256.
++pub fn encrypt(data: &[u8], key: &[u8]) -> Vec<u8> {
++    data.iter()
++        .enumerate()
++        .map(|(i, byte)| byte.wrapping_add(key[i % key.len()]))
++        .collect()
++}
++
++/// Reverses [`encrypt`] by subtracting the same repeating `key`.
++pub fn decrypt(data: &[u8], key: &[u8]) -> Vec<u8> {
++    data.iter()
++        .enumerate()
++        .map(|(i, byte)| byte.wrapping_sub(key[i % key.len()]))
++        .collect()
++}
+diff --git a/homework-4/src/cli.rs b/homework-4/src/cli.rs
+new file mode 100644
+index 0000000..201e5db
+--- /dev/null
++++ b/homework-4/src/cli.rs
+@@ -0,0 +1,82 @@
++//! Command-line parsing and the encrypt/decrypt commands.
++//!
++//! Usage:
++//!   rcrypt encrypt [--key KEY] <TEXT>      prints <ciphertext-hex>:<tag-hex>
++//!   rcrypt decrypt [--key KEY] <HEX:TAG>   checks the tag, prints the text
++//!   rcrypt help
++//!
++//! A key is required. It comes from `--key`, then from the `RCRYPT_KEY` environment variable.
++//! Prefer `RCRYPT_KEY`: a `--key` value is visible in the process list and shell history.
++
++use crate::{cipher, hex, mac};
++
++pub const USAGE: &str = "usage:
++  rcrypt encrypt [--key KEY] <TEXT>
++  rcrypt decrypt [--key KEY] <HEX:TAG>
++  rcrypt help
++
++A key is required. It is read from --key, then from the RCRYPT_KEY environment variable.
++Prefer RCRYPT_KEY: a --key value is visible to other local users.";
++
++/// Runs one command. `env_key` is the value of `RCRYPT_KEY`, if set.
++pub fn run(args: &[String], env_key: Option<String>) -> Result<String, String> {
++    let (command, rest) = match args.split_first() {
++        Some((command, rest)) => (command.as_str(), rest),
++        None => return Err(USAGE.to_string()),
++    };
++    if command == "help" || command == "--help" {
++        return Ok(USAGE.to_string());
++    }
++
++    let (flag_key, input) = parse_options(rest)?;
++    let key = flag_key
++        .or(env_key)
++        .ok_or("no key: pass --key KEY or set RCRYPT_KEY")?;
++    if key.is_empty() {
++        return Err("key must not be empty".to_string());
++    }
++
++    match command {
++        "encrypt" => Ok(encrypt_command(key.as_bytes(), &input)),
++        "decrypt" => decrypt_command(key.as_bytes(), &input),
++        other => Err(format!("unknown command {other:?}\n\n{USAGE}")),
++    }
++}
++
++/// Splits `[--key KEY] <INPUT>` into the optional key and the single positional input.
++fn parse_options(args: &[String]) -> Result<(Option<String>, String), String> {
++    let mut key = None;
++    let mut input = None;
++    let mut iter = args.iter();
++    while let Some(arg) = iter.next() {
++        if arg == "--key" {
++            let value = iter.next().ok_or("--key needs a value")?;
++            key = Some(value.clone());
++        } else if input.is_none() {
++            input = Some(arg.clone());
++        } else {
++            return Err(format!("unexpected argument {arg:?}"));
++        }
++    }
++    let input = input.ok_or_else(|| format!("missing input\n\n{USAGE}"))?;
++    Ok((key, input))
++}
++
++fn encrypt_command(key: &[u8], text: &str) -> String {
++    let ciphertext = cipher::encrypt(text.as_bytes(), key);
++    let tag = mac::tag(key, &ciphertext);
++    format!("{}:{}", hex::encode(&ciphertext), hex::encode(&tag))
++}
++
++fn decrypt_command(key: &[u8], token: &str) -> Result<String, String> {
++    let (body, tag) = token
++        .split_once(':')
++        .ok_or("input must look like <ciphertext-hex>:<tag-hex>")?;
++    let ciphertext = hex::decode(body)?;
++    let tag = hex::decode(tag)?;
++    if !mac::verify(key, &ciphertext, &tag) {
++        return Err("tag mismatch: wrong key or tampered input".to_string());
++    }
++    let plaintext = cipher::decrypt(&ciphertext, key);
++    Ok(String::from_utf8_lossy(&plaintext).into_owned())
++}
+diff --git a/homework-4/src/hex.rs b/homework-4/src/hex.rs
+new file mode 100644
+index 0000000..825cd6c
+--- /dev/null
++++ b/homework-4/src/hex.rs
+@@ -0,0 +1,20 @@
++//! Lowercase hex encoding.
++
++/// Encodes bytes as lowercase hex.
++pub fn encode(bytes: &[u8]) -> String {
++    bytes.iter().map(|b| format!("{b:02x}")).collect()
++}
++
++/// Decodes a hex string. Fails on odd length or a non-hex character.
++pub fn decode(text: &str) -> Result<Vec<u8>, String> {
++    if text.len() % 2 != 0 {
++        return Err(format!("hex input has odd length {}", text.len()));
++    }
++    text.as_bytes()
++        .chunks(2)
++        .map(|pair| {
++            let digits = std::str::from_utf8(pair).map_err(|_| "hex input is not ASCII".to_string())?;
++            u8::from_str_radix(digits, 16).map_err(|_| format!("invalid hex digits {digits:?}"))
++        })
++        .collect()
++}
+diff --git a/homework-4/src/lib.rs b/homework-4/src/lib.rs
+new file mode 100644
+index 0000000..409d907
+--- /dev/null
++++ b/homework-4/src/lib.rs
+@@ -0,0 +1,9 @@
++//! rcrypt: a small command-line tool for simple text encryption.
++//!
++//! The cipher is a repeating-key byte cipher and the tag is a keyed FNV-1a hash.
++//! Both are teaching-grade: the tool shows the shape of encrypt-then-MAC, not real cryptography.
++
++pub mod cipher;
++pub mod cli;
++pub mod hex;
++pub mod mac;
+diff --git a/homework-4/src/mac.rs b/homework-4/src/mac.rs
+new file mode 100644
+index 0000000..6fdb363
+--- /dev/null
++++ b/homework-4/src/mac.rs
+@@ -0,0 +1,22 @@
++//! Keyed integrity tag: 64-bit FNV-1a over `key || data`.
++
++const FNV_OFFSET: u64 = 0xcbf2_9ce4_8422_2325;
++const FNV_PRIME: u64 = 0x0000_0100_0000_01b3;
++
++/// Length of a tag in bytes.
++pub const TAG_LEN: usize = 8;
++
++/// Computes the tag of `data` under `key`.
++pub fn tag(key: &[u8], data: &[u8]) -> [u8; TAG_LEN] {
++    let mut hash = FNV_OFFSET;
++    for byte in key.iter().chain(data) {
++        hash ^= u64::from(*byte);
++        hash = hash.wrapping_mul(FNV_PRIME);
++    }
++    hash.to_be_bytes()
++}
++
++/// Returns true when `expected` is the tag of `data` under `key`.
++pub fn verify(key: &[u8], data: &[u8], expected: &[u8]) -> bool {
++    tag(key, data).as_slice() == expected
++}
+diff --git a/homework-4/src/main.rs b/homework-4/src/main.rs
+new file mode 100644
+index 0000000..b616ab2
+--- /dev/null
++++ b/homework-4/src/main.rs
+@@ -0,0 +1,16 @@
++use std::process::ExitCode;
++
++fn main() -> ExitCode {
++    let args: Vec<String> = std::env::args().skip(1).collect();
++    let env_key = std::env::var("RCRYPT_KEY").ok();
++    match rcrypt::cli::run(&args, env_key) {
++        Ok(output) => {
++            println!("{output}");
++            ExitCode::SUCCESS
++        }
++        Err(err) => {
++            eprintln!("error: {err}");
++            ExitCode::from(2)
++        }
++    }
++}
+diff --git a/homework-4/tests/baseline.rs b/homework-4/tests/baseline.rs
+new file mode 100644
+index 0000000..5148d60
+--- /dev/null
++++ b/homework-4/tests/baseline.rs
+@@ -0,0 +1,58 @@
++//! Baseline tests that ship with the app, before the pipeline runs.
++
++use rcrypt::{cipher, cli, hex, mac};
++
++fn args(list: &[&str]) -> Vec<String> {
++    list.iter().map(|s| s.to_string()).collect()
++}
++
++#[test]
++fn hex_encode_then_decode_returns_input() {
++    let bytes = [0u8, 15, 16, 255];
++    assert_eq!(hex::decode(&hex::encode(&bytes)).unwrap(), bytes);
++}
++
++#[test]
++fn hex_decode_odd_length_is_error() {
++    assert!(hex::decode("abc").is_err());
++}
++
++#[test]
++fn hex_decode_non_hex_character_is_error() {
++    assert!(hex::decode("zz").is_err());
++}
++
++#[test]
++fn cipher_encrypt_adds_key_bytes() {
++    assert_eq!(cipher::encrypt(b"abc", &[1, 2]), b"bdd");
++}
++
++#[test]
++fn cipher_decrypt_with_single_byte_key_restores_text() {
++    let ciphertext = cipher::encrypt(b"hello", b"k");
++    assert_eq!(cipher::decrypt(&ciphertext, b"k"), b"hello");
++}
++
++#[test]
++fn mac_tag_differs_for_different_keys() {
++    assert_ne!(mac::tag(b"one", b"data"), mac::tag(b"two", b"data"));
++}
++
++#[test]
++fn mac_verify_accepts_own_tag() {
++    let tag = mac::tag(b"key", b"data");
++    assert!(mac::verify(b"key", b"data", &tag));
++}
++
++#[test]
++fn cli_help_prints_usage() {
++    assert!(cli::run(&args(&["help"]), None).unwrap().starts_with("usage:"));
++}
++
++#[test]
++fn cli_decrypt_rejects_tampered_tag() {
++    let token = cli::run(&args(&["encrypt", "--key", "k", "hi"]), None).unwrap();
++    let last = if token.ends_with('0') { '1' } else { '0' };
++    let tampered = format!("{}{last}", &token[..token.len() - 1]);
++    assert!(cli::run(&args(&["decrypt", "--key", "k", &tampered]), None).is_err());
++}

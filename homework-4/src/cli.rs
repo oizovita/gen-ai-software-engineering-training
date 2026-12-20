@@ -5,18 +5,18 @@
 //!   rcrypt decrypt [--key KEY] <HEX:TAG>   checks the tag, prints the text
 //!   rcrypt help
 //!
-//! The key comes from `--key`, then from the `RCRYPT_KEY` environment variable.
+//! A key is required. It comes from `--key`, then from the `RCRYPT_KEY` environment variable.
+//! Prefer `RCRYPT_KEY`: a `--key` value is visible in the process list and shell history.
 
 use crate::{cipher, hex, mac};
-
-const DEFAULT_KEY: &str = "rcrypt-default-key-2026";
 
 pub const USAGE: &str = "usage:
   rcrypt encrypt [--key KEY] <TEXT>
   rcrypt decrypt [--key KEY] <HEX:TAG>
   rcrypt help
 
-The key is read from --key, then from the RCRYPT_KEY environment variable.";
+A key is required. It is read from --key, then from the RCRYPT_KEY environment variable.
+Prefer RCRYPT_KEY: a --key value is visible to other local users.";
 
 /// Runs one command. `env_key` is the value of `RCRYPT_KEY`, if set.
 pub fn run(args: &[String], env_key: Option<String>) -> Result<String, String> {
@@ -29,7 +29,12 @@ pub fn run(args: &[String], env_key: Option<String>) -> Result<String, String> {
     }
 
     let (flag_key, input) = parse_options(rest)?;
-    let key = flag_key.or(env_key).unwrap_or_else(|| DEFAULT_KEY.to_string());
+    let key = flag_key
+        .or(env_key)
+        .ok_or("no key: pass --key KEY or set RCRYPT_KEY")?;
+    if key.is_empty() {
+        return Err("key must not be empty".to_string());
+    }
 
     match command {
         "encrypt" => Ok(encrypt_command(key.as_bytes(), &input)),
